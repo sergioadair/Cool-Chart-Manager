@@ -1,0 +1,5 @@
+Portable/
+bin/
+obj/
+.vs/
+*.user

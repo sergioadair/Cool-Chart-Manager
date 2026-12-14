@@ -1,0 +1,67 @@
+<UserControl x:Class="CoolChartManager.Paginas.PaginaRenombrar"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:CoolChartManager.Paginas">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Renombrar videos a 'video'" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Style="{StaticResource Descripcion}"
+                       Text="Clone Hero solo pone de fondo el video de la carpeta si se llama &quot;video&quot;. En cada canción sin video así llamado, se renombra su video (el más grande, si hay varios). Nunca se sobrescribe nada."/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource TarjetaBorde}">
+            <Grid x:Name="opciones">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Carpeta" Style="{StaticResource Etiqueta}"/>
+                <p:SelectorCarpeta x:Name="carpeta" Grid.Column="1" Clave="renombrar_carpeta"/>
+                <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
+                    <CheckBox x:Name="chkRecursivo" Content="Buscar también en subcarpetas (recursivo)" Click="Opcion_Changed"/>
+                    <CheckBox x:Name="chkTodas" Content="Incluir carpetas sin song.ini ni chart" Click="Opcion_Changed"
+                              ToolTip="Normalmente solo se tocan carpetas de canción. Márcalo si preparas carpetas antes de tener el chart."/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource TarjetaBorde}" Padding="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <DockPanel Margin="16,12,16,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button x:Name="btnBuscar" Content="Buscar" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
+                        <Button x:Name="btnRenombrar" Content="Renombrar" Margin="8,0,0,0" IsEnabled="False" Click="Renombrar_Click"/>
+                    </StackPanel>
+                    <TextBlock x:Name="txtResumen" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
+                               Text="Pulsa Buscar para ver qué videos se renombrarían."/>
+                </DockPanel>
+                <DataGrid x:Name="tabla" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Carpeta" Binding="{Binding Carpeta}" Width="3*"/>
+                        <DataGridTextColumn Header="Video" Binding="{Binding Archivo}" Width="2*"/>
+                        <DataGridTextColumn Header="Quedará" Binding="{Binding Nuevo}" Width="90"/>
+                        <DataGridTextColumn Header="Tamaño" Binding="{Binding Tamano}" Width="80"/>
+                        <DataGridTextColumn Header="Nota" Binding="{Binding Nota}" Width="2*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <p:PanelTarea x:Name="tarea" Grid.Row="3"/>
+    </Grid>
+</UserControl>

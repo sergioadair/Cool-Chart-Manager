@@ -1,0 +1,57 @@
+<Window x:Class="CoolChartManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Cool Chart Manager" Height="860" Width="1280" MinHeight="600" MinWidth="980"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fondo}"
+        Foreground="{StaticResource Texto}" FontFamily="Segoe UI" FontSize="13"
+        Icon="Recursos/icono.ico" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Barra lateral -->
+        <Border Background="{StaticResource Lateral}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="18,20,12,18">
+                    <Image Source="Recursos/icono.ico" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Cool Chart" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="Manager" Foreground="{StaticResource LateralTexto}" FontSize="12"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock x:Name="txtVersion" DockPanel.Dock="Bottom" Foreground="#6E6888" FontSize="11" Margin="20,8,12,14"/>
+                <ListBox x:Name="nav" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource ItemNav}" SelectionChanged="Nav_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Icono}" FontFamily="Segoe MDL2 Assets" FontSize="15" Width="26"
+                                           VerticalAlignment="Center" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                                <TextBlock Text="{Binding Nombre}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Contenido -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border x:Name="avisoHerramientas" Background="{StaticResource AvisoSuave}" Padding="16,10" Visibility="Collapsed">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="Ir a Ajustes" Click="IrAjustes_Click"/>
+                    <TextBlock x:Name="txtAvisoHerramientas" Foreground="{StaticResource AvisoCol}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+            <ContentControl x:Name="contenido" Grid.Row="1" Margin="26,20,26,20" Focusable="False"/>
+        </Grid>
+    </Grid>
+</Window>

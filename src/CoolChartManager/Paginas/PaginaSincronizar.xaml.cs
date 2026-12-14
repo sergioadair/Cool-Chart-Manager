@@ -38,7 +38,7 @@ namespace CoolChartManager.Paginas
             filas = null;
             tabla.ItemsSource = null;
             btnSincronizar.IsEnabled = false;
-            txtResumen.Text = "Las opciones cambiaron: vuelve a buscar.";
+            txtResumen.Text = "The options changed: search again.";
         }
 
         private void Bloquear(bool ocupado)
@@ -56,12 +56,12 @@ namespace CoolChartManager.Paginas
             ModoSincronizar modo = (ModoSincronizar)cmbModo.SelectedIndex;
             List<FilaSync> r = null;
             filas = null;
-            bool ok = await tarea.Ejecutar("Buscando videos", rep => { r = Sincronizar.Buscar(raiz, rec, modo, rep); return null; });
+            bool ok = await tarea.Ejecutar("Looking for videos", rep => { r = Sincronizar.Buscar(raiz, rec, modo, rep); return null; });
             if (!ok) return;
             filas = r;
             tabla.ItemsSource = filas;
-            txtResumen.Text = filas.Count == 0 ? "No hay videos por sincronizar con este criterio."
-                : filas.Count + " video(s) por sincronizar.";
+            txtResumen.Text = filas.Count == 0 ? "No videos to sync with this option."
+                : filas.Count + " video(s) to sync.";
             btnSincronizar.IsEnabled = filas.Count > 0;
         }
 
@@ -69,13 +69,13 @@ namespace CoolChartManager.Paginas
         {
             if (filas == null || filas.Count == 0) return;
             if ((ModoSincronizar)cmbModo.SelectedIndex == ModoSincronizar.Todos
-                && MessageBox.Show(Window.GetWindow(this), "Con \"Todos\" se recalculan también los videos que ya ajustaste a mano. "
-                    + "Solo se sobrescribe cuando el resultado es claro.\n\n¿Continuar con " + filas.Count + " video(s)?",
-                    "Sincronizar", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                && MessageBox.Show(Window.GetWindow(this), "With \"All\", the videos you adjusted by hand are recalculated too. "
+                    + "They are only overwritten when the result is clear.\n\nContinue with " + filas.Count + " video(s)?",
+                    "Sync", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             List<FilaSync> copia = filas;
-            await tarea.Ejecutar("Sincronizando", rep => Sincronizar.Aplicar(copia, rep));
+            await tarea.Ejecutar("Syncing", rep => Sincronizar.Aplicar(copia, rep));
             btnSincronizar.IsEnabled = false;
-            txtResumen.Text = "Terminado. Vuelve a buscar para ver lo que quede pendiente.";
+            txtResumen.Text = "Done. Search again to see what's left.";
             filas = null;
         }
 

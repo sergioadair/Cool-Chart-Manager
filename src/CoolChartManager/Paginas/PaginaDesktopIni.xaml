@@ -11,9 +11,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Borrar desktop.ini" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Text="Delete desktop.ini" Style="{StaticResource TituloPagina}"/>
             <TextBlock Style="{StaticResource Descripcion}"
-                       Text="Windows deja archivos desktop.ini (ocultos y de sistema) en carpetas descargadas o copiadas de otro equipo. Al juego no le sirven. Primero se buscan y se muestran; nada se borra hasta pulsar Borrar."/>
+                       Text="Windows leaves desktop.ini files (hidden and system) in folders downloaded or copied from another PC. The game doesn't need them. They are found and listed first; nothing is deleted until you click Delete."/>
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource TarjetaBorde}">
@@ -26,10 +26,10 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Carpeta" Style="{StaticResource Etiqueta}"/>
+                <TextBlock Text="Folder" Style="{StaticResource Etiqueta}"/>
                 <p:SelectorCarpeta x:Name="carpeta" Grid.Column="1" Clave="desktopini_carpeta"/>
                 <CheckBox x:Name="chkRecursivo" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
-                          Content="Buscar también en subcarpetas (recursivo)" Click="Opcion_Changed"/>
+                          Content="Also search subfolders (recursive)" Click="Opcion_Changed"/>
             </Grid>
         </Border>
 
@@ -41,18 +41,18 @@
                 </Grid.RowDefinitions>
                 <DockPanel Margin="16,12,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="btnBuscar" Content="Buscar" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
-                        <Button x:Name="btnBorrar" Content="Borrar" Style="{StaticResource BotonPeligro}" Margin="8,0,0,0" IsEnabled="False" Click="Borrar_Click"/>
+                        <Button x:Name="btnBuscar" Content="Search" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
+                        <Button x:Name="btnBorrar" Content="Delete" Style="{StaticResource BotonPeligro}" Margin="8,0,0,0" IsEnabled="False" Click="Borrar_Click"/>
                     </StackPanel>
                     <TextBlock x:Name="txtResumen" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
-                               Text="Pulsa Buscar para ver los desktop.ini que hay."/>
+                               Text="Click Search to see the desktop.ini files."/>
                 </DockPanel>
                 <DataGrid x:Name="tabla" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Carpeta" Binding="{Binding Carpeta}" Width="4*"/>
-                        <DataGridTextColumn Header="Archivo" Binding="{Binding Archivo}" Width="*"/>
-                        <DataGridTextColumn Header="Tamaño" Binding="{Binding Tamano}" Width="90"/>
-                        <DataGridTextColumn Header="Nota" Binding="{Binding Nota}" Width="2*"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="4*"/>
+                        <DataGridTextColumn Header="File" Binding="{Binding Archivo}" Width="*"/>
+                        <DataGridTextColumn Header="Size" Binding="{Binding Tamano}" Width="90"/>
+                        <DataGridTextColumn Header="Note" Binding="{Binding Nota}" Width="2*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

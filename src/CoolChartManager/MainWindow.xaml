@@ -47,7 +47,7 @@
             </Grid.RowDefinitions>
             <Border x:Name="avisoHerramientas" Background="{StaticResource AvisoSuave}" Padding="16,10" Visibility="Collapsed">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="Ir a Ajustes" Click="IrAjustes_Click"/>
+                    <Button DockPanel.Dock="Right" Content="Go to Settings" Click="IrAjustes_Click"/>
                     <TextBlock x:Name="txtAvisoHerramientas" Foreground="{StaticResource AvisoCol}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </DockPanel>
             </Border>

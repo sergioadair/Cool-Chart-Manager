@@ -24,15 +24,15 @@ namespace CoolChartManager
         public MainWindow()
         {
             InitializeComponent();
-            items.Add(new ItemNav { Icono = "", Nombre = "Ordenar canciones", Crear = () => new PaginaOrdenar() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Generar charts", Crear = () => new PaginaGenerar() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Descargar videos", Crear = () => new PaginaDescargar() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Sincronizar audio-video", Crear = () => new PaginaSincronizar() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Comprimir videos", Crear = () => new PaginaComprimir() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Renombrar videos", Crear = () => new PaginaRenombrar() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Canciones repetidas", Crear = () => new PaginaDuplicados() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Borrar desktop.ini", Crear = () => new PaginaDesktopIni() });
-            items.Add(new ItemNav { Icono = "", Nombre = "Ajustes", Crear = () => new PaginaAjustes() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Sort songs", Crear = () => new PaginaOrdenar() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Generate charts", Crear = () => new PaginaGenerar() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Download videos", Crear = () => new PaginaDescargar() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Sync audio and video", Crear = () => new PaginaSincronizar() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Compress videos", Crear = () => new PaginaComprimir() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Rename videos", Crear = () => new PaginaRenombrar() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Duplicate songs", Crear = () => new PaginaDuplicados() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Delete desktop.ini", Crear = () => new PaginaDesktopIni() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Settings", Crear = () => new PaginaAjustes() });
             nav.ItemsSource = items;
             Version v = Assembly.GetExecutingAssembly().GetName().Version;
             txtVersion.Text = "v" + v.Major + "." + v.Minor + "." + v.Build;
@@ -64,8 +64,8 @@ namespace CoolChartManager
                 avisoHerramientas.Visibility = Visibility.Collapsed;
                 return;
             }
-            txtAvisoHerramientas.Text = "Faltan programas externos: " + string.Join(", ", faltan)
-                + ". Sin ellos no funcionan las herramientas de video, YouTube ni la generacion de charts.";
+            txtAvisoHerramientas.Text = "Missing external programs: " + string.Join(", ", faltan)
+                + ". Without them, the video, YouTube and chart generation tools won't work.";
             avisoHerramientas.Visibility = Visibility.Visible;
         }
 
@@ -126,8 +126,8 @@ namespace CoolChartManager
                 PanelTarea t = it.Pagina == null ? null : it.Pagina.FindName("tarea") as PanelTarea;
                 if (t != null && t.Ocupado)
                 {
-                    MessageBoxResult r = MessageBox.Show(this, "Hay una tarea en curso (" + it.Nombre
-                        + "). Si cierras ahora se cancelara.\n\n¿Cerrar de todos modos?", "Cool Chart Manager",
+                    MessageBoxResult r = MessageBox.Show(this, "A task is running (" + it.Nombre
+                        + "). Closing now will cancel it.\n\nClose anyway?", "Cool Chart Manager",
                         MessageBoxButton.YesNo, MessageBoxImage.Warning);
                     if (r != MessageBoxResult.Yes)
                     {

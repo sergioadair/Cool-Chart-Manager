@@ -31,7 +31,7 @@ namespace CoolChartManager.Core
             }
             catch (Exception ex)
             {
-                Log.AlArchivo("ajustes ilegibles: " + ex.Message, Nivel.Aviso);
+                Log.AlArchivo("unreadable settings: " + ex.Message, Nivel.Aviso);
             }
         }
 
@@ -82,7 +82,7 @@ namespace CoolChartManager.Core
                 }
                 catch (Exception ex)
                 {
-                    Log.AlArchivo("no se pudieron guardar los ajustes: " + ex.Message, Nivel.Aviso);
+                    Log.AlArchivo("could not save the settings: " + ex.Message, Nivel.Aviso);
                 }
             }
         }

@@ -55,7 +55,7 @@ namespace CoolChartManager.Core
             }
             if (!r.Bien)
             {
-                throw new IOException("la busqueda en YouTube fallo: " + r.Cola(2));
+                throw new IOException("YouTube search failed: " + r.Cola(2));
             }
             List<VideoYouTube> salida = new List<VideoYouTube>();
             Dictionary<string, object> raiz = Json.Objeto(Json.Leer(r.Salida));
@@ -84,7 +84,7 @@ namespace CoolChartManager.Core
             List<string> a = Base();
             a.AddRange(new[] { "--skip-download", "--print", "%(id)s\t%(title)s\t%(channel)s\t%(duration)s", url });
             ResultadoProceso r = Proceso.Ejecutar(Herramientas.YtDlp, a, ct);
-            if (!r.Bien) throw new IOException("no se pudo leer el video: " + r.Cola(2));
+            if (!r.Bien) throw new IOException("could not read the video: " + r.Cola(2));
             string[] p = r.Salida.Trim().Split('\n')[0].Split('\t');
             VideoYouTube v = new VideoYouTube { Url = url };
             if (p.Length > 0) v.Id = p[0].Trim();
@@ -168,13 +168,13 @@ namespace CoolChartManager.Core
                 List<string> motivos = new List<string>();
                 foreach (string b in Buenas)
                 {
-                    if (tCompleto.Contains(" " + b + " ")) { p += 25; motivos.Add("oficial"); break; }
+                    if (tCompleto.Contains(" " + b + " ")) { p += 25; motivos.Add("official"); break; }
                 }
                 if (canal.EndsWith("vevo") || canal.Contains(" vevo")) { p += 20; motivos.Add("VEVO"); }
                 else if (art.Length > 0 && (canal.Contains(art) || art.Contains(canal) && canal.Length > 2))
                 {
                     p += 15;
-                    motivos.Add("canal del artista");
+                    motivos.Add("artist's channel");
                 }
                 if (art.Length > 0 && tCompleto.Contains(" " + art + " ")) p += 8;
                 string cancionCompleta = " " + Texto.Normalizar(Regex.Replace(cancion, @"[\(\)\[\]]", " ")) + " ";
@@ -194,7 +194,7 @@ namespace CoolChartManager.Core
                         continue;      // otra version o un video que no es la cancion
                     }
                     p -= dif < 0 ? -dif * 0.6 : Math.Max(0, dif - 20) * 0.12;
-                    motivos.Add("dura " + Texto.Duracion(v.Duracion));
+                    motivos.Add("length " + Texto.Duracion(v.Duracion));
                 }
                 if (v.Vistas > 0) p += Math.Log10(v.Vistas) * 2;
                 v.Puntos = p;
@@ -246,13 +246,13 @@ namespace CoolChartManager.Core
                         // video y audio se bajan por separado: dos vueltas de 0 a 100
                         if (pct < ultimo - 50) paso++;
                         ultimo = pct;
-                        rep.Progreso(-1, etiqueta + " — descargando "
+                        rep.Progreso(-1, etiqueta + " — downloading "
                             + (paso == 0 ? "video" : "audio") + " " + pct.ToString("0", CultureInfo.InvariantCulture) + "%");
                     }
                 }
                 else if (l.StartsWith("[Merger]", StringComparison.Ordinal))
                 {
-                    rep.Progreso(-1, etiqueta + " — uniendo video y audio...");
+                    rep.Progreso(-1, etiqueta + " — merging video and audio...");
                 }
             });
             if (!r.Bien)
@@ -266,7 +266,7 @@ namespace CoolChartManager.Core
             {
                 if (Biblioteca.EsVideo(f)) return f;
             }
-            throw new IOException("yt-dlp termino pero no aparece el archivo descargado.");
+            throw new IOException("yt-dlp finished but the downloaded file is missing.");
         }
 
         // Si lo descargado no es H.264 en mp4 (pasa a mas de 1080p, o con
@@ -283,16 +283,16 @@ namespace CoolChartManager.Core
             List<string> a = new List<string> { "-v", "error", "-nostdin", "-y", "-i", ruta, "-map", "0:v:0", "-map", "0:a:0?" };
             a.AddRange(c.Opciones(23));
             a.AddRange(new[] { "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", "-progress", "pipe:1", destino });
-            rep.Log("Convirtiendo " + info.CodecVideo + " a H.264 para que el juego lo reproduzca...", Nivel.Detalle);
+            rep.Log("Converting " + info.CodecVideo + " to H.264 so the game can play it...", Nivel.Detalle);
             ResultadoProceso r = Proceso.Ejecutar(Herramientas.Ffmpeg, a, rep.Cancelacion, delegate (string l)
             {
                 double f = Medios.FraccionProgreso(l, info.Duracion);
-                if (f >= 0) rep.Progreso(-1, etiqueta + " — convirtiendo a H.264 " + (f * 100).ToString("0") + "%");
+                if (f >= 0) rep.Progreso(-1, etiqueta + " — converting to H.264 " + (f * 100).ToString("0") + "%");
             });
             if (!r.Bien || !File.Exists(destino))
             {
                 try { if (File.Exists(destino)) File.Delete(destino); } catch (Exception) { }
-                rep.Log("No se pudo convertir a H.264 (" + r.Cola(2) + "); se deja el original.", Nivel.Aviso);
+                rep.Log("Could not convert to H.264 (" + r.Cola(2) + "); keeping the original.", Nivel.Aviso);
                 return ruta;
             }
             File.Delete(ruta);

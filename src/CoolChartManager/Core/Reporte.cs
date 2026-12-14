@@ -78,6 +78,6 @@ namespace CoolChartManager.Core
     // trata como error.
     public class CanceladoException : OperationCanceledException
     {
-        public CanceladoException() : base("Cancelado por el usuario.") { }
+        public CanceladoException() : base("Canceled by the user.") { }
     }
 }

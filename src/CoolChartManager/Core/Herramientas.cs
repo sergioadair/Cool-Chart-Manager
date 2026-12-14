@@ -91,8 +91,8 @@ namespace CoolChartManager.Core
             }
             if (faltan.Count > 0)
             {
-                throw new InvalidOperationException("Falta " + string.Join(", ", faltan)
-                    + ". Ve a \"Ajustes\" y pulsa \"Descargar herramientas\".");
+                throw new InvalidOperationException("Missing " + string.Join(", ", faltan)
+                    + ". Go to \"Settings\" and click \"Download missing\".");
             }
         }
 
@@ -122,7 +122,7 @@ namespace CoolChartManager.Core
             string destino = Path.Combine(CarpetaTools, "yt-dlp.exe");
             DescargarArchivo(UrlYtDlp, destino + ".part", "yt-dlp", rep);
             Reemplazar(destino + ".part", destino);
-            rep.Log("yt-dlp listo: " + destino, Nivel.Exito);
+            rep.Log("yt-dlp ready: " + destino, Nivel.Exito);
         }
 
         public static void DescargarFfmpeg(IReporte rep)
@@ -130,10 +130,10 @@ namespace CoolChartManager.Core
             Directory.CreateDirectory(CarpetaTools);
             string zip = Path.Combine(CarpetaTools, "ffmpeg.zip.part");
             DescargarArchivo(UrlFfmpeg, zip, "ffmpeg", rep);
-            rep.Progreso(-1, "Descomprimiendo ffmpeg...");
+            rep.Progreso(-1, "Extracting ffmpeg...");
             Extraer(zip, new[] { "ffmpeg.exe", "ffprobe.exe" });
             File.Delete(zip);
-            rep.Log("ffmpeg y ffprobe listos en " + CarpetaTools, Nivel.Exito);
+            rep.Log("ffmpeg and ffprobe ready in " + CarpetaTools, Nivel.Exito);
         }
 
         public static void DescargarDeno(IReporte rep)
@@ -141,10 +141,10 @@ namespace CoolChartManager.Core
             Directory.CreateDirectory(CarpetaTools);
             string zip = Path.Combine(CarpetaTools, "deno.zip.part");
             DescargarArchivo(UrlDeno, zip, "deno", rep);
-            rep.Progreso(-1, "Descomprimiendo deno...");
+            rep.Progreso(-1, "Extracting deno...");
             Extraer(zip, new[] { "deno.exe" });
             File.Delete(zip);
-            rep.Log("deno listo en " + CarpetaTools, Nivel.Exito);
+            rep.Log("deno ready in " + CarpetaTools, Nivel.Exito);
         }
 
         // yt-dlp se actualiza solo; YouTube cambia a menudo y una version de
@@ -157,10 +157,10 @@ namespace CoolChartManager.Core
                 DescargarYtDlp(rep);
                 return;
             }
-            rep.Progreso(-1, "Actualizando yt-dlp...");
+            rep.Progreso(-1, "Updating yt-dlp...");
             ResultadoProceso r = Proceso.Ejecutar(yt, new[] { "-U" }, rep.Cancelacion,
                 l => rep.Log(l, Nivel.Detalle), l => rep.Log(l, Nivel.Detalle));
-            rep.Log(r.Bien ? "yt-dlp actualizado." : "yt-dlp no se pudo actualizar: " + r.Cola(),
+            rep.Log(r.Bien ? "yt-dlp updated." : "yt-dlp could not be updated: " + r.Cola(),
                 r.Bien ? Nivel.Exito : Nivel.Aviso);
         }
 
@@ -219,8 +219,8 @@ namespace CoolChartManager.Core
                             {
                                 ultimo = DateTime.Now;
                                 rep.Progreso(total > 0 ? (double)leidos / total : -1,
-                                    "Descargando " + nombre + "... " + Texto.Tamano(leidos)
-                                    + (total > 0 ? " de " + Texto.Tamano(total) : ""));
+                                    "Downloading " + nombre + "... " + Texto.Tamano(leidos)
+                                    + (total > 0 ? " of " + Texto.Tamano(total) : ""));
                             }
                         }
                     }

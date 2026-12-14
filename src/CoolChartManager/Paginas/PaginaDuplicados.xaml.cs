@@ -42,7 +42,7 @@ namespace CoolChartManager.Paginas
             filas = null;
             tabla.ItemsSource = null;
             Bloquear(tarea.Ocupado);
-            txtResumen.Text = "Las opciones cambiaron: vuelve a buscar.";
+            txtResumen.Text = "The options changed: search again.";
         }
 
         private void Bloquear(bool ocupado)
@@ -52,7 +52,7 @@ namespace CoolChartManager.Paginas
             tabla.IsReadOnly = ocupado;
             bool hay = filas != null && filas.Count > 0;
             btnNinguna.IsEnabled = !ocupado && hay;
-            btnEliminar.IsEnabled = !ocupado && hay && filas.Any(f => f.Eliminar && f.Estado != "Eliminada");
+            btnEliminar.IsEnabled = !ocupado && hay && filas.Any(f => f.Eliminar && f.Estado != "Deleted");
         }
 
         private async void Buscar_Click(object sender, RoutedEventArgs e)
@@ -64,7 +64,7 @@ namespace CoolChartManager.Paginas
             List<FilaDuplicado> r = null;
             filas = null;
             tabla.ItemsSource = null;
-            bool ok = await tarea.Ejecutar("Buscando repetidas", rep => { r = Duplicados.Buscar(raiz, rec, par, rep); return null; });
+            bool ok = await tarea.Ejecutar("Looking for duplicates", rep => { r = Duplicados.Buscar(raiz, rec, par, rep); return null; });
             if (!ok) return;
             filas = r;
             tabla.ItemsSource = filas;
@@ -78,11 +78,11 @@ namespace CoolChartManager.Paginas
             int grupos = filas.Select(f => f.NumeroGrupo).Distinct().Count();
             if (grupos == 0)
             {
-                txtResumen.Text = "No hay canciones repetidas.";
+                txtResumen.Text = "No duplicate songs.";
                 return;
             }
-            int marcadas = filas.Count(f => f.Eliminar && f.Estado != "Eliminada");
-            txtResumen.Text = grupos + " canciones repetidas (" + filas.Count + " carpetas) · " + marcadas + " marcadas para eliminar";
+            int marcadas = filas.Count(f => f.Eliminar && f.Estado != "Deleted");
+            txtResumen.Text = grupos + " duplicated songs (" + filas.Count + " folders) · " + marcadas + " marked for deletion";
         }
 
         private void Marca_Click(object sender, RoutedEventArgs e)
@@ -111,25 +111,25 @@ namespace CoolChartManager.Paginas
         {
             if (filas == null) return;
             tabla.CommitEdit(DataGridEditingUnit.Row, true);
-            List<string> sinCopia = Duplicados.GruposSinCopia(filas.Where(f => f.Estado != "Eliminada").ToList());
+            List<string> sinCopia = Duplicados.GruposSinCopia(filas.Where(f => f.Estado != "Deleted").ToList());
             if (sinCopia.Count > 0)
             {
-                MessageBox.Show(Window.GetWindow(this), "En estas canciones marcaste TODAS las copias, y te quedarías sin ninguna:\n\n"
+                MessageBox.Show(Window.GetWindow(this), "You marked ALL the copies of these songs, so none would be left:\n\n"
                     + string.Join("\n", sinCopia.Take(10)) + (sinCopia.Count > 10 ? "\n..." : "")
-                    + "\n\nDeja al menos una sin marcar en cada una.", "Canciones repetidas",
+                    + "\n\nLeave at least one unmarked in each.", "Duplicate songs",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
-            int n = filas.Count(f => f.Eliminar && f.Estado != "Eliminada");
+            int n = filas.Count(f => f.Eliminar && f.Estado != "Deleted");
             if (n == 0) return;
             bool papelera = chkPapelera.IsChecked == true;
-            string texto = "Se eliminarán " + n + " carpeta(s) de canción completas"
-                + (papelera ? ", enviándolas a la papelera de reciclaje." : " DE FORMA PERMANENTE (sin papelera).")
-                + "\n\n¿Continuar?";
-            if (MessageBox.Show(Window.GetWindow(this), texto, "Canciones repetidas", MessageBoxButton.YesNo,
+            string texto = "This will delete " + n + " whole song folder(s)"
+                + (papelera ? ", sending them to the Recycle Bin." : " PERMANENTLY (no Recycle Bin).")
+                + "\n\nContinue?";
+            if (MessageBox.Show(Window.GetWindow(this), texto, "Duplicate songs", MessageBoxButton.YesNo,
                     papelera ? MessageBoxImage.Question : MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             List<FilaDuplicado> copia = filas;
-            await tarea.Ejecutar("Eliminando repetidas", rep => Duplicados.Eliminar(copia, papelera, rep));
+            await tarea.Ejecutar("Deleting duplicates", rep => Duplicados.Eliminar(copia, papelera, rep));
             Resumen();
             Bloquear(tarea.Ocupado);
         }

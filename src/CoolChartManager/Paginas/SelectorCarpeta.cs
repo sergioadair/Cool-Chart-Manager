@@ -13,7 +13,7 @@ namespace CoolChartManager.Paginas
     public class SelectorCarpeta : Grid
     {
         private readonly TextBox caja = new TextBox();
-        private readonly Button boton = new Button { Content = "Examinar...", Margin = new Thickness(8, 0, 0, 0) };
+        private readonly Button boton = new Button { Content = "Browse...", Margin = new Thickness(8, 0, 0, 0) };
 
         public string Clave { get; set; }
 
@@ -72,7 +72,7 @@ namespace CoolChartManager.Paginas
         public bool Valida()
         {
             if (Directory.Exists(Ruta)) return true;
-            MessageBox.Show(Window.GetWindow(this), "La carpeta no existe:\n" + Ruta, "Cool Chart Manager",
+            MessageBox.Show(Window.GetWindow(this), "The folder does not exist:\n" + Ruta, "Cool Chart Manager",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
@@ -88,7 +88,7 @@ namespace CoolChartManager.Paginas
             {
                 IFileOpenDialog d = (IFileOpenDialog)new FileOpenDialogRCW();
                 d.SetOptions(FOS.PICKFOLDERS | FOS.FORCEFILESYSTEM | FOS.NOCHANGEDIR);
-                d.SetTitle("Elegir carpeta");
+                d.SetTitle("Choose folder");
                 if (!string.IsNullOrEmpty(inicial) && Directory.Exists(inicial))
                 {
                     IShellItem item;

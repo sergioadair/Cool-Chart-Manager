@@ -12,7 +12,7 @@ namespace CoolChartManager.Funciones
     // Una fila de la lista de YouTube: un link y el nombre que tendra.
     public class FilaYouTube : INotifyPropertyChanged
     {
-        private string url = "", nombre = "", destino = "", estado = "Pendiente";
+        private string url = "", nombre = "", destino = "", estado = "Pending";
         private int resolucion = 720;
 
         public string Url { get { return url; } set { url = (value ?? "").Trim(); Cambio("Url"); } }
@@ -28,7 +28,7 @@ namespace CoolChartManager.Funciones
 
     public class FilaGenerar : INotifyPropertyChanged
     {
-        private string estado = "Pendiente";
+        private string estado = "Pending";
 
         public string Carpeta { get; set; }
         public string Fuente { get; set; }
@@ -75,19 +75,19 @@ namespace CoolChartManager.Funciones
                 bool creada = false;
                 try
                 {
-                    if (!YouTube.EsUrl(f.Url)) throw new ArgumentException("el link no parece de YouTube");
-                    if (nombre.Length == 0) throw new ArgumentException("falta el nombre \"Artista - Canción\"");
-                    if (!Directory.Exists(f.Destino)) throw new DirectoryNotFoundException("no existe la carpeta destino " + f.Destino);
+                    if (!YouTube.EsUrl(f.Url)) throw new ArgumentException("the link doesn't look like YouTube");
+                    if (nombre.Length == 0) throw new ArgumentException("missing the \"Artist - Song\" name");
+                    if (!Directory.Exists(f.Destino)) throw new DirectoryNotFoundException("the destination folder does not exist: " + f.Destino);
                     string a, c;
                     if (!Texto.PartirArtistaCancion(nombre, out a, out c))
                     {
-                        rep.Log("  \"" + nombre + "\" no tiene la forma \"Artista - Canción\"; el artista será \""
+                        rep.Log("  \"" + nombre + "\" is not in the form \"Artist - Song\"; the artist will be \""
                             + GeneradorAudio.ArtistaSinNombre + "\".", Nivel.Aviso);
                     }
                     carpeta = Path.Combine(f.Destino, nombre);
                     if (Directory.Exists(carpeta) && Biblioteca.TieneChart(carpeta))
                     {
-                        throw new IOException("ya existe una canción con chart en " + carpeta);
+                        throw new IOException("a song with a chart already exists in " + carpeta);
                     }
                     creada = !Directory.Exists(carpeta);
                     Directory.CreateDirectory(carpeta);
@@ -98,26 +98,26 @@ namespace CoolChartManager.Funciones
                         || Path.GetFileNameWithoutExtension(x).Equals("video", StringComparison.OrdinalIgnoreCase)));
                     if (video == null)
                     {
-                        f.Estado = "Descargando...";
+                        f.Estado = "Downloading...";
                         video = YouTube.Descargar(f.Url, carpeta, nombre, f.Resolucion, rep, etiqueta);
                         video = YouTube.AsegurarH264(video, rep, etiqueta);
                         DescargarVideos.LimpiarRestos(carpeta, nombre);
-                        rep.Log("  descargado: " + Path.GetFileName(video) + " (" + Texto.Tamano(new FileInfo(video).Length) + ")", Nivel.Detalle);
+                        rep.Log("  downloaded: " + Path.GetFileName(video) + " (" + Texto.Tamano(new FileInfo(video).Length) + ")", Nivel.Detalle);
                     }
-                    f.Estado = "Generando chart...";
+                    f.Estado = "Generating chart...";
                     string detalle;
                     if (!GeneradorAudio.Una(carpeta, out detalle))
                     {
-                        throw new IOException("no se pudo generar: " + detalle);
+                        throw new IOException("could not generate: " + detalle);
                     }
                     f.Hecho = true;
-                    f.Estado = "Listo";
+                    f.Estado = "Done";
                     hechas++;
                     rep.Log("✓ " + nombre + ": " + detalle);
                 }
                 catch (CanceladoException)
                 {
-                    f.Estado = "Cancelado";
+                    f.Estado = "Canceled";
                     if (carpeta != null) Deshacer(carpeta, nombre, creada);
                     throw;
                 }
@@ -129,8 +129,8 @@ namespace CoolChartManager.Funciones
                     if (carpeta != null) Deshacer(carpeta, nombre, creada);
                 }
             }
-            string msg = hechas + " chart(s) generado(s)" + (errores > 0 ? "; " + errores + " con error (ver registro)" : "") + "."
-                + (hechas > 0 ? "\n\nEn Clone Hero, reescanea las canciones para verlos." : "");
+            string msg = hechas + " chart(s) generated" + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + "."
+                + (hechas > 0 ? "\n\nRescan your songs in Clone Hero to see them." : "");
             if (errores > 0 && hechas == 0) throw new IOException(msg);
             return msg;
         }
@@ -155,7 +155,7 @@ namespace CoolChartManager.Funciones
         // ------------------------------------------------------- archivos --
         public static List<FilaGenerar> Buscar(string raiz, IReporte rep)
         {
-            rep.Progreso(-1, "Buscando audios y videos sin chart...");
+            rep.Progreso(-1, "Looking for audio and video files without a chart...");
             List<GeneradorAudio.Plan> planes = GeneradorAudio.Planificar(raiz);
             List<FilaGenerar> salida = new List<FilaGenerar>();
             foreach (GeneradorAudio.Plan p in planes)
@@ -168,10 +168,10 @@ namespace CoolChartManager.Funciones
                         : string.Join(" + ", p.Mover.Select(Path.GetFileName)),
                     Artista = p.Artista,
                     Titulo = p.Titulo,
-                    Accion = p.Existe ? "Generar en su carpeta" : "Crear carpeta y generar"
+                    Accion = p.Existe ? "Generate in its folder" : "Create folder and generate"
                 });
             }
-            rep.Log("Canciones por generar: " + salida.Count);
+            rep.Log("Songs to generate: " + salida.Count);
             return salida;
         }
 
@@ -187,13 +187,13 @@ namespace CoolChartManager.Funciones
                 rep.Progreso((double)i / pendientes.Count, "(" + (i + 1) + "/" + pendientes.Count + ") " + f.Carpeta);
                 try
                 {
-                    f.Estado = "Generando...";
+                    f.Estado = "Generating...";
                     string carpeta = GeneradorAudio.Acomodar(f.Plan);
                     string detalle;
                     if (GeneradorAudio.Una(carpeta, out detalle))
                     {
                         f.Hecho = true;
-                        f.Estado = "Listo";
+                        f.Estado = "Done";
                         hechas++;
                         rep.Log("✓ " + f.Carpeta + ": " + detalle);
                     }
@@ -201,13 +201,13 @@ namespace CoolChartManager.Funciones
                     {
                         saltadas++;
                         f.Hecho = true;
-                        f.Estado = "Saltada: " + detalle;
+                        f.Estado = "Skipped: " + detalle;
                         rep.Log("· " + f.Carpeta + ": " + detalle, Nivel.Aviso);
                     }
                 }
                 catch (CanceladoException)
                 {
-                    f.Estado = "Cancelado";
+                    f.Estado = "Canceled";
                     throw;
                 }
                 catch (Exception ex)
@@ -217,10 +217,10 @@ namespace CoolChartManager.Funciones
                     rep.Log("✗ " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                 }
             }
-            string msg = hechas + " chart(s) generado(s)"
-                + (saltadas > 0 ? "; " + saltadas + " saltada(s)" : "")
-                + (errores > 0 ? "; " + errores + " con error (ver registro)" : "") + "."
-                + (hechas > 0 ? "\n\nEn Clone Hero, reescanea las canciones para verlos." : "");
+            string msg = hechas + " chart(s) generated"
+                + (saltadas > 0 ? "; " + saltadas + " skipped" : "")
+                + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + "."
+                + (hechas > 0 ? "\n\nRescan your songs in Clone Hero to see them." : "");
             if (errores > 0 && hechas == 0) throw new IOException(msg);
             return msg;
         }
@@ -246,7 +246,7 @@ namespace CoolChartManager.Funciones
             }
             catch (Exception ex)
             {
-                Log.AlArchivo("no se pudo guardar la cola: " + ex.Message, Nivel.Aviso);
+                Log.AlArchivo("could not save the queue: " + ex.Message, Nivel.Aviso);
             }
         }
 
@@ -272,7 +272,7 @@ namespace CoolChartManager.Funciones
             }
             catch (Exception ex)
             {
-                Log.AlArchivo("cola ilegible: " + ex.Message, Nivel.Aviso);
+                Log.AlArchivo("unreadable queue: " + ex.Message, Nivel.Aviso);
             }
             return salida;
         }

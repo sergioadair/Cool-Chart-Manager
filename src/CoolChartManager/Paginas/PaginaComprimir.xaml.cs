@@ -54,7 +54,7 @@ namespace CoolChartManager.Paginas
             filas = null;
             tabla.ItemsSource = null;
             btnComprimir.IsEnabled = false;
-            txtResumen.Text = "Las opciones cambiaron: vuelve a analizar.";
+            txtResumen.Text = "The options changed: analyze again.";
         }
 
         private void Bloquear(bool ocupado)
@@ -80,14 +80,14 @@ namespace CoolChartManager.Paginas
             int alto = Altura;
             List<FilaVideo> r = null;
             filas = null;
-            bool ok = await tarea.Ejecutar("Analizando videos", rep => { r = Comprimir.Buscar(raiz, rec, alto, recomp, rep); return null; });
+            bool ok = await tarea.Ejecutar("Analyzing videos", rep => { r = Comprimir.Buscar(raiz, rec, alto, recomp, rep); return null; });
             if (!ok) return;
             filas = r;
             alturaAnalizada = alto;
             Mostrar();
             List<FilaVideo> proc = filas.Where(f => f.Procesar).ToList();
-            txtResumen.Text = filas.Count == 0 ? "No hay videos en carpetas de canciones."
-                : filas.Count + " videos · " + proc.Count + " por procesar (" + Texto.Tamano(proc.Sum(f => f.Bytes)) + ")";
+            txtResumen.Text = filas.Count == 0 ? "No videos in song folders."
+                : filas.Count + " videos · " + proc.Count + " to process (" + Texto.Tamano(proc.Sum(f => f.Bytes)) + ")";
             btnComprimir.IsEnabled = proc.Count > 0;
         }
 
@@ -96,16 +96,16 @@ namespace CoolChartManager.Paginas
             if (filas == null) return;
             int n = filas.Count(f => f.Procesar);
             if (n == 0) return;
-            if (MessageBox.Show(Window.GetWindow(this), "Se procesarán " + n + " video(s). Cada original se reemplaza por su versión comprimida "
-                    + "(si el resultado no es más pequeño, se conserva el original).\n\n¿Continuar?", "Comprimir videos",
+            if (MessageBox.Show(Window.GetWindow(this), "This will process " + n + " video(s). Each original is replaced by its compressed version "
+                    + "(if the result isn't smaller, the original is kept).\n\nContinue?", "Compress videos",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             List<FilaVideo> copia = filas;
             int alto = alturaAnalizada, cal = Calidad, par = Paralelos;
             bool sinAudio = chkSinAudio.IsChecked == true;
-            await tarea.Ejecutar("Comprimiendo videos", rep => Comprimir.Aplicar(copia, alto, cal, sinAudio, par, rep));
+            await tarea.Ejecutar("Compressing videos", rep => Comprimir.Aplicar(copia, alto, cal, sinAudio, par, rep));
             filas = null;
             btnComprimir.IsEnabled = false;
-            txtResumen.Text = "Terminado. Vuelve a analizar para ver el estado actual.";
+            txtResumen.Text = "Done. Analyze again to see the current state.";
         }
     }
 }

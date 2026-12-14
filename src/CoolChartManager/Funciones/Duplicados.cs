@@ -57,20 +57,20 @@ namespace CoolChartManager.Funciones
     {
         public static List<FilaDuplicado> Buscar(string raiz, bool recursivo, bool ignorarParentesis, IReporte rep)
         {
-            rep.Progreso(-1, "Buscando canciones...");
+            rep.Progreso(-1, "Looking for songs...");
             List<string> carpetas = Biblioteca.Canciones(raiz, recursivo, rep.Cancelacion,
-                d => rep.Progreso(-1, "Buscando canciones... " + Biblioteca.Relativa(raiz, d)));
-            rep.Log("Canciones encontradas: " + carpetas.Count);
+                d => rep.Progreso(-1, "Looking for songs... " + Biblioteca.Relativa(raiz, d)));
+            rep.Log("Songs found: " + carpetas.Count);
             Dictionary<string, List<Cancion>> grupos = new Dictionary<string, List<Cancion>>();
             for (int i = 0; i < carpetas.Count; i++)
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
-                if (i % 25 == 0) rep.Progreso((double)i / carpetas.Count, "Leyendo song.ini " + (i + 1) + " de " + carpetas.Count);
+                if (i % 25 == 0) rep.Progreso((double)i / carpetas.Count, "Reading song.ini " + (i + 1) + " of " + carpetas.Count);
                 Cancion c;
                 try { c = Cancion.Leer(carpetas[i]); }
                 catch (Exception ex)
                 {
-                    rep.Log("No se pudo leer " + carpetas[i] + ": " + ex.Message, Nivel.Aviso);
+                    rep.Log("Could not read " + carpetas[i] + ": " + ex.Message, Nivel.Aviso);
                     continue;
                 }
                 string n = Texto.Clave(c.Nombre, ignorarParentesis);
@@ -98,14 +98,14 @@ namespace CoolChartManager.Funciones
                     string video = Biblioteca.VideoDeFondo(c.Carpeta);
                     filas.Add(new FilaDuplicado
                     {
-                        Grupo = titulo + "   (" + g.Count + " copias)",
+                        Grupo = titulo + "   (" + g.Count + " copies)",
                         NumeroGrupo = num,
                         Ruta = c.Carpeta,
                         Artista = c.ArtistaLimpio,
                         Cancion = c.NombreLimpio,
                         Carpeta = Biblioteca.Relativa(raiz, c.Carpeta),
                         Charter = Texto.SinEtiquetas(c.Charter),
-                        Video = video != null ? "Sí" : "",
+                        Video = video != null ? "Yes" : "",
                         Tamano = Texto.Tamano(Biblioteca.TamanoCarpeta(c.Carpeta)),
                         Fecha = c.Creado == DateTime.MinValue ? "" : c.Creado.ToString("yyyy-MM-dd"),
                         Motivo = ""
@@ -115,7 +115,7 @@ namespace CoolChartManager.Funciones
                 Proponer(filas);
                 salida.AddRange(filas);
             }
-            rep.Log("Grupos de canciones repetidas: " + num + " (" + salida.Count + " carpetas).");
+            rep.Log("Duplicate song groups: " + num + " (" + salida.Count + " folders).");
             return salida;
         }
 
@@ -129,8 +129,8 @@ namespace CoolChartManager.Funciones
             List<FilaDuplicado> noDlc = g.Where(f => !EsDlc(f)).ToList();
             if (dlc.Count > 0 && noDlc.Count > 0)
             {
-                foreach (FilaDuplicado f in dlc) { f.Eliminar = true; f.Motivo = "DLC (hay versión no DLC)"; }
-                foreach (FilaDuplicado f in noDlc) f.Motivo = "Se conserva (no DLC)";
+                foreach (FilaDuplicado f in dlc) { f.Eliminar = true; f.Motivo = "DLC (a non-DLC version exists)"; }
+                foreach (FilaDuplicado f in noDlc) f.Motivo = "Kept (not DLC)";
                 return;
             }
             if (dlc.Count == g.Count)
@@ -139,12 +139,12 @@ namespace CoolChartManager.Funciones
                 List<FilaDuplicado> rb = dlc.Where(EsRb).ToList();
                 if (gh.Count > 0 && rb.Count > 0)
                 {
-                    foreach (FilaDuplicado f in rb) { f.Eliminar = true; f.Motivo = "Rock Band (hay versión Guitar Hero)"; }
-                    foreach (FilaDuplicado f in gh) if (!f.Eliminar) f.Motivo = "Se conserva (Guitar Hero)";
+                    foreach (FilaDuplicado f in rb) { f.Eliminar = true; f.Motivo = "Rock Band (a Guitar Hero version exists)"; }
+                    foreach (FilaDuplicado f in gh) if (!f.Eliminar) f.Motivo = "Kept (Guitar Hero)";
                     return;
                 }
             }
-            foreach (FilaDuplicado f in g) f.Motivo = "Sin regla: decide tú";
+            foreach (FilaDuplicado f in g) f.Motivo = "No rule: your call";
         }
 
         // Grupos en los que se marcaron TODAS las copias: se perderia la
@@ -159,13 +159,13 @@ namespace CoolChartManager.Funciones
 
         public static string Eliminar(List<FilaDuplicado> filas, bool papelera, IReporte rep)
         {
-            List<FilaDuplicado> marcadas = filas.Where(f => f.Eliminar && f.Estado != "Eliminada").ToList();
+            List<FilaDuplicado> marcadas = filas.Where(f => f.Eliminar && f.Estado != "Deleted").ToList();
             int hechas = 0, errores = 0;
             for (int i = 0; i < marcadas.Count; i++)
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
                 FilaDuplicado f = marcadas[i];
-                rep.Progreso((double)i / marcadas.Count, "Eliminando " + (i + 1) + " de " + marcadas.Count + ": " + f.Carpeta);
+                rep.Progreso((double)i / marcadas.Count, "Deleting " + (i + 1) + " of " + marcadas.Count + ": " + f.Carpeta);
                 try
                 {
                     if (Directory.Exists(f.Ruta))
@@ -184,19 +184,19 @@ namespace CoolChartManager.Funciones
                         }
                     }
                     hechas++;
-                    f.Estado = "Eliminada";
-                    rep.Log("Eliminada" + (papelera ? " (papelera)" : "") + ": " + f.Ruta, Nivel.Detalle);
+                    f.Estado = "Deleted";
+                    rep.Log("Deleted" + (papelera ? " (Recycle Bin)" : "") + ": " + f.Ruta, Nivel.Detalle);
                 }
                 catch (Exception ex)
                 {
                     errores++;
                     f.Estado = "Error";
-                    rep.Log("Error al eliminar " + f.Ruta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error deleting " + f.Ruta + ": " + ex.Message, Nivel.Error);
                 }
             }
-            string msg = hechas + " carpeta(s) eliminada(s)" + (papelera ? " (están en la papelera de reciclaje)" : "")
-                + (errores > 0 ? "; " + errores + " con error (ver registro)." : ".")
-                + (hechas > 0 ? "\n\nReescanea las canciones en Clone Hero." : "");
+            string msg = hechas + " folder(s) deleted" + (papelera ? " (they are in the Recycle Bin)" : "")
+                + (errores > 0 ? "; " + errores + " failed (see the log)." : ".")
+                + (hechas > 0 ? "\n\nRescan your songs in Clone Hero." : "");
             if (errores > 0 && hechas == 0) throw new IOException(msg);
             return msg;
         }

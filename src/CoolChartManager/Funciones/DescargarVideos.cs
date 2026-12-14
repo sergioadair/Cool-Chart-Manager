@@ -12,7 +12,7 @@ namespace CoolChartManager.Funciones
 {
     public class FilaDescarga : INotifyPropertyChanged
     {
-        private string estado = "Pendiente", video = "", url = "";
+        private string estado = "Pending", video = "", url = "";
 
         public string Artista { get; set; }
         public string Cancion { get; set; }
@@ -46,9 +46,9 @@ namespace CoolChartManager.Funciones
     {
         public static List<FilaDescarga> Buscar(string raiz, bool recursivo, IReporte rep)
         {
-            rep.Progreso(-1, "Buscando canciones sin video...");
+            rep.Progreso(-1, "Looking for songs without a video...");
             List<string> carpetas = Biblioteca.Canciones(raiz, recursivo, rep.Cancelacion,
-                d => rep.Progreso(-1, "Buscando canciones... " + Biblioteca.Relativa(raiz, d)));
+                d => rep.Progreso(-1, "Looking for songs... " + Biblioteca.Relativa(raiz, d)));
             List<FilaDescarga> salida = new List<FilaDescarga>();
             int conVideo = 0;
             foreach (string c in carpetas)
@@ -66,7 +66,7 @@ namespace CoolChartManager.Funciones
                     Carpeta = Biblioteca.Relativa(raiz, c)
                 });
             }
-            rep.Log("Canciones: " + carpetas.Count + "; ya con video (o video.txt): " + conVideo + "; sin video: " + salida.Count);
+            rep.Log("Songs: " + carpetas.Count + "; already with a video (or video.txt): " + conVideo + "; without a video: " + salida.Count);
             return salida;
         }
 
@@ -80,12 +80,12 @@ namespace CoolChartManager.Funciones
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
                 FilaDescarga f = pendientes[i];
                 string etiqueta = "(" + (i + 1) + "/" + pendientes.Count + ") " + f.Artista + " - " + f.Cancion;
-                rep.Progreso((double)i / pendientes.Count, etiqueta + " — buscando en YouTube...");
+                rep.Progreso((double)i / pendientes.Count, etiqueta + " — searching YouTube...");
                 try
                 {
                     if (Biblioteca.ArchivoVideoCualquiera(f.Ruta) != null)
                     {
-                        f.Estado = "Ya tiene video";
+                        f.Estado = "Already has a video";
                         continue;
                     }
                     VideoYouTube v = Una(f, altura, rep, etiqueta);
@@ -97,31 +97,31 @@ namespace CoolChartManager.Funciones
                     bajados++;
                     if (sincronizar)
                     {
-                        rep.Progreso((double)i / pendientes.Count, etiqueta + " — sincronizando...");
+                        rep.Progreso((double)i / pendientes.Count, etiqueta + " — syncing...");
                         try
                         {
                             Sincronizar.Resultado r = Sincronizar.Una(f.Ruta, true, rep.Cancelacion);
                             if (r.Escrito)
                             {
                                 sincronizados++;
-                                f.Estado = "Descargado y sincronizado (" + r.VideoStartTime + " ms)";
+                                f.Estado = "Downloaded and synced (" + r.VideoStartTime + " ms)";
                             }
                             else
                             {
-                                f.Estado = "Descargado; sincronización dudosa (revisa el video)";
+                                f.Estado = "Downloaded; sync unclear (check the video)";
                             }
                         }
                         catch (CanceladoException) { throw; }
                         catch (Exception ex)
                         {
-                            f.Estado = "Descargado; no se pudo sincronizar: " + ex.Message;
+                            f.Estado = "Downloaded; could not sync: " + ex.Message;
                         }
                     }
                     rep.Log("✓ " + f.Carpeta + " ← " + v.Titulo + " [" + v.Canal + "] · " + f.Estado);
                 }
                 catch (CanceladoException)
                 {
-                    f.Estado = "Cancelado";
+                    f.Estado = "Canceled";
                     LimpiarRestos(f.Ruta, "video");
                     throw;
                 }
@@ -129,15 +129,15 @@ namespace CoolChartManager.Funciones
                 {
                     errores++;
                     f.Estado = "Error: " + ex.Message;
-                    rep.Log("Error en " + f.Carpeta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error in " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                     LimpiarRestos(f.Ruta, "video");
                 }
             }
-            string msg = bajados + " video(s) descargado(s)"
-                + (sincronizar ? ", " + sincronizados + " sincronizado(s)" : "")
-                + (noEncontrados > 0 ? "; " + noEncontrados + " sin un video adecuado" : "")
-                + (errores > 0 ? "; " + errores + " con error (ver registro)" : "") + "."
-                + (bajados > 0 ? "\n\nSi algún video no te gusta, selecciónalo en la tabla y pulsa \"Rechazar video\": se borra y se crea video.txt para que no se vuelva a descargar." : "");
+            string msg = bajados + " video(s) downloaded"
+                + (sincronizar ? ", " + sincronizados + " synced" : "")
+                + (noEncontrados > 0 ? "; " + noEncontrados + " without a suitable video" : "")
+                + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + "."
+                + (bajados > 0 ? "\n\nIf you don't like a video, select it in the table and click \"Reject video\": it is deleted and a video.txt is created so it won't be downloaded again." : "");
             if (errores > 0 && bajados == 0 && noEncontrados == 0) throw new IOException(msg);
             return msg;
         }
@@ -153,17 +153,17 @@ namespace CoolChartManager.Funciones
             List<VideoYouTube> candidatos = YouTube.Puntuar(lista, artista, cancion, durAudio);
             if (candidatos.Count == 0)
             {
-                f.Estado = "No se encontró un video adecuado";
-                rep.Log("✗ " + f.Carpeta + ": ningún resultado nombra la canción con una duración parecida ("
-                    + lista.Count + " resultados revisados)", Nivel.Aviso);
+                f.Estado = "No suitable video found";
+                rep.Log("✗ " + f.Carpeta + ": no result names the song with a similar length ("
+                    + lista.Count + " results checked)", Nivel.Aviso);
                 return null;
             }
             foreach (VideoYouTube v in candidatos.Take(2))
             {
                 f.Video = v.Titulo;
                 f.Url = v.Url;
-                f.Estado = "Descargando...";
-                rep.Log("  " + f.Carpeta + ": eligiendo \"" + v.Titulo + "\" (" + v.Motivo + ")", Nivel.Detalle);
+                f.Estado = "Downloading...";
+                rep.Log("  " + f.Carpeta + ": choosing \"" + v.Titulo + "\" (" + v.Motivo + ")", Nivel.Detalle);
                 try
                 {
                     string ruta = YouTube.Descargar(v.Url, f.Ruta, "video", altura, rep, etiqueta);
@@ -174,25 +174,25 @@ namespace CoolChartManager.Funciones
                     if (durAudio > 0 && dur > 0 && (dur < durAudio - 45 || dur > durAudio + 300))
                     {
                         File.Delete(ruta);
-                        rep.Log("  la duración no coincide (" + Texto.Duracion(dur) + " contra "
-                            + Texto.Duracion(durAudio) + "); se descarta", Nivel.Aviso);
+                        rep.Log("  length doesn't match (" + Texto.Duracion(dur) + " vs "
+                            + Texto.Duracion(durAudio) + "); discarded", Nivel.Aviso);
                         continue;
                     }
                     SongIni ini = SongIni.Cargar(Path.Combine(f.Ruta, "song.ini"));
                     ini.Poner("video_start_time", -1);
                     ini.Guardar();
                     f.Descargado = true;
-                    f.Estado = "Descargado";
+                    f.Estado = "Downloaded";
                     return v;
                 }
                 catch (CanceladoException) { throw; }
                 catch (Exception ex)
                 {
-                    rep.Log("  falló la descarga de \"" + v.Titulo + "\": " + ex.Message, Nivel.Aviso);
+                    rep.Log("  download failed for \"" + v.Titulo + "\": " + ex.Message, Nivel.Aviso);
                     LimpiarRestos(f.Ruta, "video");
                 }
             }
-            f.Estado = "No se pudo descargar ningún candidato";
+            f.Estado = "Could not download any candidate";
             return null;
         }
 
@@ -250,8 +250,8 @@ namespace CoolChartManager.Funciones
                 }
             }
             string txt = Path.Combine(f.Ruta, "video.txt");
-            File.WriteAllText(txt, "No descargar video para esta cancion (Cool Chart Manager).\r\n"
-                + (string.IsNullOrEmpty(f.Url) ? "" : "Rechazado: " + f.Video + " - " + f.Url + "\r\n"),
+            File.WriteAllText(txt, "Do not download a video for this song (Cool Chart Manager).\r\n"
+                + (string.IsNullOrEmpty(f.Url) ? "" : "Rejected: " + f.Video + " - " + f.Url + "\r\n"),
                 new UTF8Encoding(false));
             try
             {
@@ -262,7 +262,7 @@ namespace CoolChartManager.Funciones
             catch (Exception)
             {
             }
-            f.Estado = "Rechazado (video.txt creado)";
+            f.Estado = "Rejected (video.txt created)";
             f.Descargado = true;
         }
     }

@@ -15,7 +15,7 @@ namespace CoolChartManager.Funciones
 
     public class FilaSync : INotifyPropertyChanged
     {
-        private string nuevo = "", confianza = "", estado = "Pendiente";
+        private string nuevo = "", confianza = "", estado = "Pending";
 
         public string Artista { get; set; }
         public string Cancion { get; set; }
@@ -61,9 +61,9 @@ namespace CoolChartManager.Funciones
 
         public static List<FilaSync> Buscar(string raiz, bool recursivo, ModoSincronizar modo, IReporte rep)
         {
-            rep.Progreso(-1, "Buscando canciones con video...");
+            rep.Progreso(-1, "Looking for songs with a video...");
             List<string> carpetas = Biblioteca.Canciones(raiz, recursivo, rep.Cancelacion,
-                d => rep.Progreso(-1, "Buscando canciones... " + Biblioteca.Relativa(raiz, d)));
+                d => rep.Progreso(-1, "Looking for songs... " + Biblioteca.Relativa(raiz, d)));
             List<FilaSync> salida = new List<FilaSync>();
             int conVideo = 0;
             foreach (string c in carpetas)
@@ -87,10 +87,10 @@ namespace CoolChartManager.Funciones
                     Cancion = s.NombreLimpio,
                     Carpeta = Biblioteca.Relativa(raiz, c),
                     Video = Path.GetFileName(video),
-                    Actual = vst.HasValue ? vst.Value.ToString(CultureInfo.InvariantCulture) : "(sin valor)"
+                    Actual = vst.HasValue ? vst.Value.ToString(CultureInfo.InvariantCulture) : "(none)"
                 });
             }
-            rep.Log("Canciones: " + carpetas.Count + "; con video: " + conVideo + "; por sincronizar: " + salida.Count);
+            rep.Log("Songs: " + carpetas.Count + "; with a video: " + conVideo + "; to sync: " + salida.Count);
             return salida;
         }
 
@@ -101,37 +101,37 @@ namespace CoolChartManager.Funciones
             ParallelOptions op = new ParallelOptions { MaxDegreeOfParallelism = 2, CancellationToken = rep.Cancelacion };
             Parallel.ForEach(filas, op, f =>
             {
-                f.Estado = "Sincronizando...";
+                f.Estado = "Syncing...";
                 try
                 {
                     Resultado r = Una(f.Ruta, true, rep.Cancelacion);
                     f.Nuevo = r.Escrito ? r.VideoStartTime.ToString(CultureInfo.InvariantCulture) : "";
                     f.Confianza = r.Confianza.ToString("0.0", CultureInfo.InvariantCulture);
-                    f.Estado = r.Escrito ? "Sincronizado" : "Dudoso: no se escribió";
+                    f.Estado = r.Escrito ? "Synced" : "Unclear: not written";
                     lock (candado) { if (r.Escrito) hechas++; else dudosas++; }
                     rep.Log((r.Escrito ? "✓ " : "? ") + f.Carpeta + ": video_start_time = " + r.VideoStartTime
-                        + " ms (confianza " + f.Confianza + ")", r.Escrito ? Nivel.Info : Nivel.Aviso);
+                        + " ms (confidence " + f.Confianza + ")", r.Escrito ? Nivel.Info : Nivel.Aviso);
                 }
                 catch (CanceladoException)
                 {
-                    f.Estado = "Cancelado";
+                    f.Estado = "Canceled";
                     throw;
                 }
                 catch (Exception ex)
                 {
                     lock (candado) errores++;
                     f.Estado = "Error: " + ex.Message;
-                    rep.Log("Error en " + f.Carpeta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error in " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                 }
                 lock (candado)
                 {
                     terminadas++;
-                    rep.Progreso((double)terminadas / filas.Count, "Sincronizadas " + terminadas + " de " + filas.Count);
+                    rep.Progreso((double)terminadas / filas.Count, "Synced " + terminadas + " of " + filas.Count);
                 }
             });
-            string msg = hechas + " video(s) sincronizado(s)"
-                + (dudosas > 0 ? "; " + dudosas + " sin un resultado claro (probablemente el video es otra versión; no se tocaron)" : "")
-                + (errores > 0 ? "; " + errores + " con error (ver registro)" : "") + ".";
+            string msg = hechas + " video(s) synced"
+                + (dudosas > 0 ? "; " + dudosas + " without a clear result (the video is probably a different version; left untouched)" : "")
+                + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + ".";
             if (errores > 0 && hechas == 0 && dudosas == 0) throw new IOException(msg);
             return msg;
         }
@@ -149,9 +149,9 @@ namespace CoolChartManager.Funciones
         public static Resultado Una(string carpeta, bool escribir, CancellationToken ct)
         {
             string video = Biblioteca.VideoDeFondo(carpeta);
-            if (video == null) throw new IOException("no hay archivo de video llamado 'video'");
+            if (video == null) throw new IOException("there is no video file named 'video'");
             List<string> pistas = Biblioteca.Pistas(carpeta);
-            if (pistas.Count == 0) throw new IOException("no hay audio en la carpeta");
+            if (pistas.Count == 0) throw new IOException("there is no audio in the folder");
 
             int fr = AnalisisAudio.Frecuencia;
             // la mezcla de todas las pistas, como suena en el juego
@@ -167,15 +167,15 @@ namespace CoolChartManager.Funciones
                     for (int i = 0; i < x.Length; i++) audio[i] += x[i];
                 }
             }
-            if (audio == null) throw new IOException("no se pudo leer el audio de la cancion");
+            if (audio == null) throw new IOException("could not read the song's audio");
             float[] deVideo = Medios.LeerMono(video, fr, SegundosAudio + IntroMaxima, ct);
-            if (deVideo == null) throw new IOException("el video no tiene audio (¿se comprimió sin audio?)");
-            if (Pico(deVideo) < 0.001f) throw new IOException("el audio del video está en silencio");
-            if (Pico(audio) < 0.001f) throw new IOException("el audio de la canción está en silencio");
+            if (deVideo == null) throw new IOException("the video has no audio (was it compressed without audio?)");
+            if (Pico(deVideo) < 0.001f) throw new IOException("the video's audio is silent");
+            if (Pico(audio) < 0.001f) throw new IOException("the song's audio is silent");
 
             float[] ea = Tipificar(AnalisisAudio.Envolvente(audio));
             float[] ev = Tipificar(AnalisisAudio.Envolvente(deVideo));
-            if (ea.Length < 100 || ev.Length < 100) throw new IOException("audio demasiado corto para sincronizar");
+            if (ea.Length < 100 || ev.Length < 100) throw new IOException("audio too short to sync");
 
             double paso = (double)AnalisisAudio.Salto / fr;
             int minLag = -(int)(RecorteMaximo / paso);

@@ -10,18 +10,18 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Ajustes" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Text="Settings" Style="{StaticResource TituloPagina}"/>
             <TextBlock Style="{StaticResource Descripcion}"
-                       Text="Todo lo del programa vive junto al .exe: los programas externos en tools\ y los ajustes, cachés y registros en data\. Puedes mover la carpeta entera a otro equipo."/>
+                       Text="Everything the app uses lives next to the .exe: the external programs in tools\ and the settings, caches and logs in data\. You can move the whole folder to another PC."/>
         </StackPanel>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel x:Name="contenido">
                 <Border Style="{StaticResource TarjetaBorde}">
                     <StackPanel>
-                        <TextBlock Text="Programas externos" Style="{StaticResource Seccion}"/>
+                        <TextBlock Text="External programs" Style="{StaticResource Seccion}"/>
                         <TextBlock Style="{StaticResource Descripcion}" Margin="0,0,0,10"
-                                   Text="ffmpeg y ffprobe leen, convierten y comprimen audio y video; yt-dlp busca y descarga de YouTube; deno es opcional y ayuda a yt-dlp con algunos videos. Si un programa no está en tools\, se usa el del sistema (PATH o C:\Program Files\ffmpeg)."/>
+                                   Text="ffmpeg and ffprobe read, convert and compress audio and video; yt-dlp searches and downloads from YouTube; deno is optional and helps yt-dlp with some videos. If a program isn't in tools\, the system one is used (PATH or C:\Program Files\ffmpeg)."/>
                         <Grid x:Name="gridHerramientas">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="90"/>
@@ -29,12 +29,12 @@
                             </Grid.ColumnDefinitions>
                         </Grid>
                         <WrapPanel Margin="0,12,0,0">
-                            <Button x:Name="btnDescargar" Content="Descargar los que faltan" IsEnabled="False" Style="{StaticResource BotonPrimario}" Click="Descargar_Click" Margin="0,0,8,6"/>
-                            <Button x:Name="btnActualizar" Content="Actualizar yt-dlp" Click="Actualizar_Click" Margin="0,0,8,6"
-                                    ToolTip="YouTube cambia a menudo; si las descargas empiezan a fallar, actualiza yt-dlp."/>
-                            <Button x:Name="btnDeno" Content="Descargar deno (opcional)" Click="Deno_Click" Margin="0,0,8,6"/>
-                            <Button x:Name="btnComprobar" Content="Volver a comprobar" Click="Comprobar_Click" Margin="0,0,8,6"/>
-                            <Button Content="Abrir carpeta tools" Style="{StaticResource BotonEnlace}" Click="AbrirTools_Click" VerticalAlignment="Center"/>
+                            <Button x:Name="btnDescargar" Content="Download missing" IsEnabled="False" Style="{StaticResource BotonPrimario}" Click="Descargar_Click" Margin="0,0,8,6"/>
+                            <Button x:Name="btnActualizar" Content="Update yt-dlp" Click="Actualizar_Click" Margin="0,0,8,6"
+                                    ToolTip="YouTube changes often; if downloads start failing, update yt-dlp."/>
+                            <Button x:Name="btnDeno" Content="Download deno (optional)" Click="Deno_Click" Margin="0,0,8,6"/>
+                            <Button x:Name="btnComprobar" Content="Check again" Click="Comprobar_Click" Margin="0,0,8,6"/>
+                            <Button Content="Open tools folder" Style="{StaticResource BotonEnlace}" Click="AbrirTools_Click" VerticalAlignment="Center"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -53,46 +53,46 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Grid.ColumnSpan="2" Text="General" Style="{StaticResource Seccion}"/>
-                        <TextBlock Grid.Row="1" Text="Canciones" Style="{StaticResource Etiqueta}"/>
+                        <TextBlock Grid.Row="1" Text="Songs" Style="{StaticResource Etiqueta}"/>
                         <p:SelectorCarpeta x:Name="carpetaCanciones" Grid.Row="1" Grid.Column="1" Clave="carpeta_canciones"/>
                         <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource Descripcion}" Margin="0,4,0,0"
-                                   Text="La carpeta que se propone en cada herramienta la primera vez."/>
+                                   Text="The folder each tool suggests the first time."/>
 
-                        <TextBlock Grid.Row="3" Text="Codificador" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                        <TextBlock Grid.Row="3" Text="Encoder" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
                         <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,0">
                             <ComboBox x:Name="cmbCodificador" Width="260" SelectionChanged="Codificador_Changed"/>
                             <TextBlock x:Name="txtCodificador" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{StaticResource TextoSuave}"/>
                         </StackPanel>
 
-                        <TextBlock Grid.Row="4" Text="Dificultad" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                        <TextBlock Grid.Row="4" Text="Difficulty" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
                         <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Margin="0,12,0,0">
                             <TextBox x:Name="txtNps" Width="70" LostFocus="Nps_LostFocus"/>
                             <TextBlock VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
-                                       Text="Notas por segundo que valen &quot;difícil&quot; al calcular la dificultad de los charts generados (14 como en el mod)."/>
+                                       Text="Notes per second that count as &quot;hard&quot; when rating the difficulty of generated charts (14, as in the mod)."/>
                         </StackPanel>
                     </Grid>
                 </Border>
 
                 <Border Style="{StaticResource TarjetaBorde}">
                     <StackPanel>
-                        <TextBlock Text="Caché de vistas de YouTube" Style="{StaticResource Seccion}"/>
+                        <TextBlock Text="YouTube views cache" Style="{StaticResource Seccion}"/>
                         <TextBlock x:Name="txtCache" Style="{StaticResource Descripcion}" Margin="0,0,0,10"/>
                         <WrapPanel>
-                            <Button x:Name="btnImportar" Content="Importar caché..." Click="Importar_Click" Margin="0,0,8,0"
-                                    ToolTip="Junta un youtube_cache.json (por ejemplo, el del script &quot;Ordenar por Vistas&quot;) con la caché del programa."/>
-                            <Button x:Name="btnVaciar" Content="Vaciar caché" Style="{StaticResource BotonPeligro}" Click="Vaciar_Click"/>
+                            <Button x:Name="btnImportar" Content="Import cache..." Click="Importar_Click" Margin="0,0,8,0"
+                                    ToolTip="Merges another youtube_cache.json into the app's cache."/>
+                            <Button x:Name="btnVaciar" Content="Clear cache" Style="{StaticResource BotonPeligro}" Click="Vaciar_Click"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource TarjetaBorde}">
                     <StackPanel>
-                        <TextBlock Text="Registros" Style="{StaticResource Seccion}"/>
+                        <TextBlock Text="Logs" Style="{StaticResource Seccion}"/>
                         <TextBlock Style="{StaticResource Descripcion}" Margin="0,0,0,10"
-                                   Text="Cada tarea deja su registro completo en data\logs, un archivo por día."/>
+                                   Text="Every task writes its full log to data\logs, one file per day."/>
                         <WrapPanel>
-                            <Button Content="Abrir carpeta de registros" Click="AbrirLogs_Click" Margin="0,0,8,0"/>
-                            <Button Content="Abrir carpeta data" Click="AbrirDatos_Click"/>
+                            <Button Content="Open logs folder" Click="AbrirLogs_Click" Margin="0,0,8,0"/>
+                            <Button Content="Open data folder" Click="AbrirDatos_Click"/>
                         </WrapPanel>
                     </StackPanel>
                 </Border>

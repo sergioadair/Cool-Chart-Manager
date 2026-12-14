@@ -11,9 +11,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Canciones repetidas" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Text="Duplicate songs" Style="{StaticResource TituloPagina}"/>
             <TextBlock Style="{StaticResource Descripcion}"
-                       Text="Agrupa las canciones con el mismo artista y nombre (sin distinguir mayúsculas, acentos ni signos). Se proponen las copias que sobran con las reglas de tu script (DLC frente a no DLC; Rock Band frente a Guitar Hero), pero puedes cambiar cualquier casilla. Doble clic en una fila abre su carpeta."/>
+                       Text="Groups songs with the same artist and name (ignoring case, accents and punctuation). The extra copies are suggested by a few rules (DLC vs. non-DLC; Rock Band vs. Guitar Hero), but you can change any checkbox. Double-click a row to open its folder."/>
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource TarjetaBorde}">
@@ -26,14 +26,14 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Carpeta" Style="{StaticResource Etiqueta}"/>
+                <TextBlock Text="Folder" Style="{StaticResource Etiqueta}"/>
                 <p:SelectorCarpeta x:Name="carpeta" Grid.Column="1" Clave="duplicados_carpeta"/>
                 <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0">
-                    <CheckBox x:Name="chkRecursivo" Content="Buscar también en subcarpetas (recursivo)" Click="Opcion_Changed"/>
-                    <CheckBox x:Name="chkParentesis" Content="Ignorar lo que va entre paréntesis o corchetes" Click="Opcion_Changed"
-                              ToolTip="Así &quot;Song (Live)&quot; o &quot;Song [2x Bass]&quot; cuentan como &quot;Song&quot;. Encuentra más repetidas, pero revisa bien antes de borrar."/>
-                    <CheckBox x:Name="chkPapelera" Content="Enviar a la papelera de reciclaje" Click="Papelera_Click"
-                              ToolTip="Recomendado: si te equivocas, puedes restaurarlas desde la papelera."/>
+                    <CheckBox x:Name="chkRecursivo" Content="Also search subfolders (recursive)" Click="Opcion_Changed"/>
+                    <CheckBox x:Name="chkParentesis" Content="Ignore text in parentheses or brackets" Click="Opcion_Changed"
+                              ToolTip="So &quot;Song (Live)&quot; or &quot;Song [2x Bass]&quot; count as &quot;Song&quot;. Finds more duplicates, but check carefully before deleting."/>
+                    <CheckBox x:Name="chkPapelera" Content="Send to the Recycle Bin" Click="Papelera_Click"
+                              ToolTip="Recommended: if you make a mistake, you can restore them from the Recycle Bin."/>
                 </WrapPanel>
             </Grid>
         </Border>
@@ -46,12 +46,12 @@
                 </Grid.RowDefinitions>
                 <DockPanel Margin="16,12,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="btnBuscar" Content="Buscar" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
-                        <Button x:Name="btnNinguna" Content="Desmarcar todo" Margin="8,0,0,0" IsEnabled="False" Click="Ninguna_Click"/>
-                        <Button x:Name="btnEliminar" Content="Eliminar marcadas" Style="{StaticResource BotonPeligro}" Margin="8,0,0,0" IsEnabled="False" Click="Eliminar_Click"/>
+                        <Button x:Name="btnBuscar" Content="Search" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
+                        <Button x:Name="btnNinguna" Content="Unmark all" Margin="8,0,0,0" IsEnabled="False" Click="Ninguna_Click"/>
+                        <Button x:Name="btnEliminar" Content="Delete marked" Style="{StaticResource BotonPeligro}" Margin="8,0,0,0" IsEnabled="False" Click="Eliminar_Click"/>
                     </StackPanel>
                     <TextBlock x:Name="txtResumen" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
-                               Text="Pulsa Buscar para encontrar canciones repetidas."/>
+                               Text="Click Search to find duplicate songs."/>
                 </DockPanel>
                 <DataGrid x:Name="tabla" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="False"
                           CanUserSortColumns="False" AlternatingRowBackground="White" MouseDoubleClick="Tabla_DobleClic">
@@ -65,7 +65,7 @@
                         </Style>
                     </DataGrid.RowStyle>
                     <DataGrid.Columns>
-                        <DataGridTemplateColumn Header="Eliminar" Width="70">
+                        <DataGridTemplateColumn Header="Delete" Width="70">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <CheckBox IsChecked="{Binding Eliminar, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"
@@ -73,14 +73,14 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTextColumn Header="Canción" Binding="{Binding Titulo}" Width="2*" IsReadOnly="True" FontWeight="SemiBold"/>
-                        <DataGridTextColumn Header="Carpeta" Binding="{Binding Carpeta}" Width="3*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Song" Binding="{Binding Titulo}" Width="2*" IsReadOnly="True" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="3*" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Charter" Binding="{Binding Charter}" Width="*" IsReadOnly="True"/>
                         <DataGridTextColumn Header="Video" Binding="{Binding Video}" Width="50" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Tamaño" Binding="{Binding Tamano}" Width="75" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Creado" Binding="{Binding Fecha}" Width="85" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Motivo" Binding="{Binding Motivo}" Width="1.6*" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="80" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Size" Binding="{Binding Tamano}" Width="75" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Created" Binding="{Binding Fecha}" Width="85" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Reason" Binding="{Binding Motivo}" Width="1.6*" IsReadOnly="True"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="80" IsReadOnly="True"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

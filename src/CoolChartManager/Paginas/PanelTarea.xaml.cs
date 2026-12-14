@@ -129,7 +129,7 @@ namespace CoolChartManager.Paginas
             barra.IsIndeterminate = true;
             aviso.Visibility = Visibility.Collapsed;
             zonaRegistro.Visibility = Visibility.Visible;
-            btnRegistro.Content = "Ocultar registro";
+            btnRegistro.Content = "Hide log";
             punto.Fill = (Brush)FindResource("Acento");
             fraccion = -1;
             estado = titulo + "...";
@@ -167,8 +167,8 @@ namespace CoolChartManager.Paginas
             string tiempo = " (" + Texto.Duracion((DateTime.Now - inicio).TotalSeconds) + ")";
             if (cancelado)
             {
-                Final("Cancelado." + tiempo, "AvisoSuave", "AvisoCol", "Se cancelo la tarea. Lo que ya estaba hecho se queda hecho.");
-                Log("Cancelado por el usuario.", Nivel.Aviso);
+                Final("Canceled." + tiempo, "AvisoSuave", "AvisoCol", "The task was canceled. What was already done stays done.");
+                Log("Canceled by the user.", Nivel.Aviso);
                 barra.Visibility = Visibility.Collapsed;
                 return false;
             }
@@ -186,7 +186,7 @@ namespace CoolChartManager.Paginas
                 return false;
             }
             barra.Value = 1;
-            Final("Terminado." + tiempo, "ExitoSuave", "Exito", mensaje);
+            Final("Done." + tiempo, "ExitoSuave", "Exito", mensaje);
             if (dialogo && !string.IsNullOrEmpty(mensaje))
             {
                 Log(mensaje, Nivel.Exito);
@@ -229,7 +229,7 @@ namespace CoolChartManager.Paginas
             {
                 cts.Cancel();
                 btnCancelar.IsEnabled = false;
-                txtEstado.Text = "Cancelando...";
+                txtEstado.Text = "Canceling...";
             }
         }
 
@@ -248,7 +248,7 @@ namespace CoolChartManager.Paginas
         {
             bool ver = zonaRegistro.Visibility != Visibility.Visible;
             zonaRegistro.Visibility = ver ? Visibility.Visible : Visibility.Collapsed;
-            btnRegistro.Content = ver ? "Ocultar registro" : "Ver registro";
+            btnRegistro.Content = ver ? "Hide log" : "Show log";
         }
 
         private void ChkDetalle_Click(object sender, RoutedEventArgs e)

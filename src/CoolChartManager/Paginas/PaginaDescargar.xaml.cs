@@ -47,7 +47,7 @@ namespace CoolChartManager.Paginas
             filas = null;
             tabla.ItemsSource = null;
             Bloquear(tarea.Ocupado);
-            txtResumen.Text = "La carpeta cambió: vuelve a buscar.";
+            txtResumen.Text = "The folder changed: search again.";
         }
 
         private void Bloquear(bool ocupado)
@@ -73,7 +73,7 @@ namespace CoolChartManager.Paginas
             List<FilaDescarga> r = null;
             filas = null;
             tabla.ItemsSource = null;
-            bool ok = await tarea.Ejecutar("Buscando canciones sin video", rep => { r = DescargarVideos.Buscar(raiz, rec, rep); return null; });
+            bool ok = await tarea.Ejecutar("Looking for songs without a video", rep => { r = DescargarVideos.Buscar(raiz, rec, rep); return null; });
             if (!ok) return;
             filas = new ObservableCollection<FilaDescarga>(r);
             tabla.ItemsSource = filas;
@@ -85,8 +85,8 @@ namespace CoolChartManager.Paginas
         {
             if (filas == null) return;
             int pend = filas.Count(f => !f.Descargado);
-            txtResumen.Text = filas.Count == 0 ? "Todas las canciones tienen video (o video.txt)."
-                : filas.Count + " canciones sin video · " + pend + " por descargar. Quita de la lista las que no quieras.";
+            txtResumen.Text = filas.Count == 0 ? "Every song has a video (or video.txt)."
+                : filas.Count + " songs without a video · " + pend + " to download. Remove the ones you don't want from the list.";
         }
 
         private async void Descargar_Click(object sender, RoutedEventArgs e)
@@ -95,7 +95,7 @@ namespace CoolChartManager.Paginas
             List<FilaDescarga> copia = filas.ToList();
             int alto = Altura;
             bool sinc = chkSincronizar.IsChecked == true;
-            await tarea.Ejecutar("Descargando videos", rep => DescargarVideos.Aplicar(copia, alto, sinc, rep));
+            await tarea.Ejecutar("Downloading videos", rep => DescargarVideos.Aplicar(copia, alto, sinc, rep));
             Resumen();
             Bloquear(tarea.Ocupado);
         }
@@ -104,22 +104,22 @@ namespace CoolChartManager.Paginas
         {
             List<FilaDescarga> sel = tabla.SelectedItems.Cast<FilaDescarga>().ToList();
             if (sel.Count == 0) return;
-            if (MessageBox.Show(Window.GetWindow(this), "En " + sel.Count + " canción(es) se borrará el video (si lo hay) y se creará video.txt "
-                    + "para que no se vuelva a descargar.\n\n¿Continuar?", "Rechazar video",
+            if (MessageBox.Show(Window.GetWindow(this), "For " + sel.Count + " song(s), the video (if any) will be deleted and a video.txt created "
+                    + "so it won't be downloaded again.\n\nContinue?", "Reject video",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             foreach (FilaDescarga f in sel)
             {
                 try
                 {
                     DescargarVideos.Rechazar(f);
-                    f.Estado = "Rechazado (video.txt)";
+                    f.Estado = "Rejected (video.txt)";
                     f.Descargado = true;
-                    tarea.Log("Rechazado: " + f.Carpeta + (string.IsNullOrEmpty(f.Video) ? "" : " (" + f.Video + ")"));
+                    tarea.Log("Rejected: " + f.Carpeta + (string.IsNullOrEmpty(f.Video) ? "" : " (" + f.Video + ")"));
                 }
                 catch (Exception ex)
                 {
                     f.Estado = "Error: " + ex.Message;
-                    tarea.Log("Error al rechazar " + f.Carpeta + ": " + ex.Message, Nivel.Error);
+                    tarea.Log("Error rejecting " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                 }
             }
             Resumen();

@@ -40,12 +40,12 @@ namespace CoolChartManager.Funciones
         {
             switch (c)
             {
-                case CriterioOrden.Cancion: return "Nombre de la cancion";
-                case CriterioOrden.Artista: return "Nombre del artista";
-                case CriterioOrden.ArtistaCancion: return "Artista y cancion";
-                case CriterioOrden.Anio: return "Año";
-                case CriterioOrden.FechaCreacion: return "Fecha de creacion";
-                default: return "Vistas en YouTube";
+                case CriterioOrden.Cancion: return "Song name";
+                case CriterioOrden.Artista: return "Artist name";
+                case CriterioOrden.ArtistaCancion: return "Artist and song";
+                case CriterioOrden.Anio: return "Year";
+                case CriterioOrden.FechaCreacion: return "Creation date";
+                default: return "YouTube views";
             }
         }
 
@@ -53,17 +53,17 @@ namespace CoolChartManager.Funciones
             CriterioOrden criterio, bool descendente, bool refrescarVistas, IReporte rep)
         {
             CancellationToken ct = rep.Cancelacion;
-            rep.Progreso(-1, "Buscando canciones...");
+            rep.Progreso(-1, "Looking for songs...");
             List<string> carpetas = Biblioteca.Canciones(raiz, recursivo, ct,
-                d => rep.Progreso(-1, "Buscando canciones... " + Biblioteca.Relativa(raiz, d)));
-            rep.Log("Canciones encontradas: " + carpetas.Count);
+                d => rep.Progreso(-1, "Looking for songs... " + Biblioteca.Relativa(raiz, d)));
+            rep.Log("Songs found: " + carpetas.Count);
             if (carpetas.Count == 0) return new List<FilaOrden>();
 
             List<FilaOrden> filas = new List<FilaOrden>();
             for (int i = 0; i < carpetas.Count; i++)
             {
                 if (ct.IsCancellationRequested) throw new CanceladoException();
-                if (i % 25 == 0) rep.Progreso((double)i / carpetas.Count, "Leyendo song.ini " + (i + 1) + " de " + carpetas.Count);
+                if (i % 25 == 0) rep.Progreso((double)i / carpetas.Count, "Reading song.ini " + (i + 1) + " of " + carpetas.Count);
                 try
                 {
                     Cancion c = Cancion.Leer(carpetas[i]);
@@ -80,7 +80,7 @@ namespace CoolChartManager.Funciones
                 }
                 catch (Exception ex)
                 {
-                    rep.Log("No se pudo leer " + carpetas[i] + ": " + ex.Message, Nivel.Aviso);
+                    rep.Log("Could not read " + carpetas[i] + ": " + ex.Message, Nivel.Aviso);
                 }
             }
 
@@ -107,8 +107,8 @@ namespace CoolChartManager.Funciones
             int sin = salida.Count(f => f.SinValor);
             if (sin > 0)
             {
-                rep.Log(sin + " cancion(es) sin " + NombreCriterio(criterio).ToLowerInvariant()
-                    + ": van al final, por artista y cancion.", Nivel.Aviso);
+                rep.Log(sin + " song(s) without " + NombreCriterio(criterio).ToLowerInvariant()
+                    + ": they go last, by artist and song.", Nivel.Aviso);
             }
             return salida;
         }
@@ -132,7 +132,7 @@ namespace CoolChartManager.Funciones
                         f.Vistas = d == null ? -1 : d.Vistas;
                         if (consultado)
                         {
-                            rep.Log((d == null ? "  sin video adecuado: " : "  " + Texto.Miles(d.Vistas) + " vistas: ")
+                            rep.Log((d == null ? "  no suitable video: " : "  " + Texto.Miles(d.Vistas) + " views: ")
                                 + f.Artista + " - " + f.Cancion, d == null ? Nivel.Aviso : Nivel.Detalle);
                         }
                     }
@@ -144,14 +144,14 @@ namespace CoolChartManager.Funciones
                     {
                         f.Vistas = -1;
                         lock (candado) fallidas++;
-                        rep.Log("  error buscando " + f.Artista + " - " + f.Cancion + ": " + ex.Message, Nivel.Aviso);
+                        rep.Log("  error searching " + f.Artista + " - " + f.Cancion + ": " + ex.Message, Nivel.Aviso);
                     }
                     lock (candado)
                     {
                         hechas++;
                         if (consultado) consultadas++;
-                        rep.Progreso((double)hechas / filas.Count, "Vistas en YouTube: " + hechas + " de " + filas.Count
-                            + " (" + consultadas + " consultadas, el resto de la cache)");
+                        rep.Progreso((double)hechas / filas.Count, "YouTube views: " + hechas + " of " + filas.Count
+                            + " (" + consultadas + " looked up, the rest from the cache)");
                     }
                 });
             }
@@ -159,8 +159,8 @@ namespace CoolChartManager.Funciones
             {
                 CacheVistas.Guardar();
             }
-            rep.Log("Vistas: " + (filas.Count - consultadas) + " de la cache, " + consultadas + " consultadas en YouTube"
-                + (fallidas > 0 ? ", " + fallidas + " con error" : "") + ".");
+            rep.Log("Views: " + (filas.Count - consultadas) + " from the cache, " + consultadas + " looked up on YouTube"
+                + (fallidas > 0 ? ", " + fallidas + " failed" : "") + ".");
         }
 
         private static void Valor(FilaOrden f, CriterioOrden c)
@@ -181,7 +181,7 @@ namespace CoolChartManager.Funciones
                     f.SinValor = f.Artista.Length == 0 && f.Cancion.Length == 0;
                     break;
                 case CriterioOrden.Anio:
-                    f.Valor = d.Anio.HasValue ? d.Anio.Value.ToString(CultureInfo.InvariantCulture) : "(sin año)";
+                    f.Valor = d.Anio.HasValue ? d.Anio.Value.ToString(CultureInfo.InvariantCulture) : "(no year)";
                     f.SinValor = !d.Anio.HasValue;
                     break;
                 case CriterioOrden.FechaCreacion:
@@ -189,7 +189,7 @@ namespace CoolChartManager.Funciones
                     f.SinValor = d.Creado == DateTime.MinValue;
                     break;
                 case CriterioOrden.Vistas:
-                    f.Valor = f.Vistas >= 0 ? Texto.Miles(f.Vistas) : "(no encontrada)";
+                    f.Valor = f.Vistas >= 0 ? Texto.Miles(f.Vistas) : "(not found)";
                     f.SinValor = f.Vistas < 0;
                     break;
             }
@@ -230,7 +230,7 @@ namespace CoolChartManager.Funciones
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
                 FilaOrden f = filas[i];
-                rep.Progreso((double)i / filas.Count, "Escribiendo " + (i + 1) + " de " + filas.Count + ": " + f.Carpeta);
+                rep.Progreso((double)i / filas.Count, "Writing " + (i + 1) + " of " + filas.Count + ": " + f.Carpeta);
                 if (!f.Cambia)
                 {
                     iguales++;
@@ -247,13 +247,13 @@ namespace CoolChartManager.Funciones
                 catch (Exception ex)
                 {
                     errores++;
-                    rep.Log("Error en " + f.Carpeta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error in " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                 }
             }
-            string msg = "Orden aplicado a " + filas.Count + " canciones: " + escritas + " song.ini actualizados"
-                + (iguales > 0 ? ", " + iguales + " ya estaban en su lugar" : "")
-                + (errores > 0 ? ", " + errores + " con error (ver registro)" : "") + "."
-                + "\n\nEn Clone Hero, ordena por \"Playlist\" para ver este orden (y reescanea si no cambia).";
+            string msg = "Order applied to " + filas.Count + " songs: " + escritas + " song.ini updated"
+                + (iguales > 0 ? ", " + iguales + " were already in place" : "")
+                + (errores > 0 ? ", " + errores + " failed (see the log)" : "") + "."
+                + "\n\nIn Clone Hero, sort by \"Playlist\" to see this order (rescan if it doesn't change).";
             if (errores > 0) throw new IOException(msg);
             return msg;
         }

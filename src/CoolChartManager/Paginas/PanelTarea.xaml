@@ -16,13 +16,13 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse x:Name="punto" Width="9" Height="9" Fill="#B9BCC8" Margin="0,0,8,0"/>
-                    <TextBlock x:Name="txtEstado" Text="Listo." TextTrimming="CharacterEllipsis"
+                    <TextBlock x:Name="txtEstado" Text="Ready." TextTrimming="CharacterEllipsis"
                                Foreground="{StaticResource Texto}" MaxWidth="900"/>
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <Button x:Name="btnRegistro" Content="Ver registro" Style="{StaticResource BotonEnlace}"
+                    <Button x:Name="btnRegistro" Content="Show log" Style="{StaticResource BotonEnlace}"
                             VerticalAlignment="Center" Margin="0,0,14,0" Click="BtnRegistro_Click"/>
-                    <Button x:Name="btnCancelar" Content="Cancelar" Visibility="Collapsed" Click="BtnCancelar_Click"/>
+                    <Button x:Name="btnCancelar" Content="Cancel" Visibility="Collapsed" Click="BtnCancelar_Click"/>
                 </StackPanel>
             </Grid>
             <ProgressBar x:Name="barra" Grid.Row="1" Margin="0,10,0,0" Minimum="0" Maximum="1" Visibility="Collapsed"/>
@@ -35,9 +35,9 @@
                     <RowDefinition Height="120"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,4">
-                    <CheckBox x:Name="chkDetalle" Content="Mostrar detalles" Margin="0,0,14,0" Click="ChkDetalle_Click"/>
-                    <Button Content="Copiar" Style="{StaticResource BotonEnlace}" Margin="0,0,14,0" Click="BtnCopiar_Click"/>
-                    <Button Content="Limpiar" Style="{StaticResource BotonEnlace}" Click="BtnLimpiar_Click"/>
+                    <CheckBox x:Name="chkDetalle" Content="Show details" Margin="0,0,14,0" Click="ChkDetalle_Click"/>
+                    <Button Content="Copy" Style="{StaticResource BotonEnlace}" Margin="0,0,14,0" Click="BtnCopiar_Click"/>
+                    <Button Content="Clear" Style="{StaticResource BotonEnlace}" Click="BtnLimpiar_Click"/>
                 </StackPanel>
                 <ListBox x:Name="lista" Grid.Row="1" BorderBrush="{StaticResource Borde}" Background="#FBFBFD"
                          FontFamily="Consolas" FontSize="12"

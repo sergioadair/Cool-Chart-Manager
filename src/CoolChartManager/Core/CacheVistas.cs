@@ -58,7 +58,7 @@ namespace CoolChartManager.Core
             }
             catch (Exception ex)
             {
-                Log.AlArchivo("cache ilegible (" + ruta + "): " + ex.Message, Nivel.Aviso);
+                Log.AlArchivo("unreadable cache (" + ruta + "): " + ex.Message, Nivel.Aviso);
             }
             return new Dictionary<string, object>();
         }
@@ -153,7 +153,7 @@ namespace CoolChartManager.Core
             }
             catch (Exception ex)
             {
-                Log.AlArchivo("no se pudo guardar la cache de vistas: " + ex.Message, Nivel.Aviso);
+                Log.AlArchivo("could not save the views cache: " + ex.Message, Nivel.Aviso);
             }
         }
 
@@ -174,7 +174,7 @@ namespace CoolChartManager.Core
         public static int Importar(string ruta)
         {
             Dictionary<string, object> otra = Json.Objeto(Json.LeerArchivo(ruta));
-            if (otra == null) throw new InvalidDataException("el archivo no es una caché de vistas");
+            if (otra == null) throw new InvalidDataException("the file is not a views cache");
             int nuevas = 0;
             lock (candado)
             {

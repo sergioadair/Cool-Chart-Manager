@@ -51,7 +51,7 @@ namespace CoolChartManager.Funciones
         public static List<FilaVideo> Buscar(string raiz, bool recursivo, int alturaMax, bool recomprimir, IReporte rep)
         {
             Herramientas.Exigir("ffprobe.exe");
-            rep.Progreso(-1, "Buscando videos...");
+            rep.Progreso(-1, "Looking for videos...");
             List<string> videos = new List<string>();
             foreach (string f in Biblioteca.Archivos(raiz, recursivo, rep.Cancelacion))
             {
@@ -60,9 +60,9 @@ namespace CoolChartManager.Funciones
                 string c = Path.GetDirectoryName(f);
                 if (!Biblioteca.EsCancion(c)) continue;
                 videos.Add(f);
-                if (videos.Count % 20 == 0) rep.Progreso(-1, "Buscando videos... " + videos.Count);
+                if (videos.Count % 20 == 0) rep.Progreso(-1, "Looking for videos... " + videos.Count);
             }
-            rep.Log("Videos en carpetas de canciones: " + videos.Count);
+            rep.Log("Videos in song folders: " + videos.Count);
 
             FilaVideo[] filas = new FilaVideo[videos.Count];
             int hechos = 0;
@@ -81,7 +81,7 @@ namespace CoolChartManager.Funciones
                     f.Bytes = new FileInfo(v).Length;
                     f.Tamano = Texto.Tamano(f.Bytes);
                     f.Info = Medios.Probar(v, rep.Cancelacion);
-                    f.Resolucion = f.Info.TieneVideo ? f.Info.Ancho + "×" + f.Info.Alto : "(sin imagen)";
+                    f.Resolucion = f.Info.TieneVideo ? f.Info.Ancho + "×" + f.Info.Alto : "(no picture)";
                     f.Codec = f.Info.CodecVideo;
                     Decidir(f, alturaMax, recomprimir);
                 }
@@ -91,17 +91,17 @@ namespace CoolChartManager.Funciones
                 }
                 catch (Exception ex)
                 {
-                    f.Accion = "No se pudo leer";
+                    f.Accion = "Could not read";
                     f.Estado = ex.Message;
                     f.Procesar = false;
                 }
                 filas[i] = f;
                 int h = Interlocked.Increment(ref hechos);
-                if (h % 5 == 0) rep.Progreso((double)h / videos.Count, "Leyendo videos " + h + " de " + videos.Count);
+                if (h % 5 == 0) rep.Progreso((double)h / videos.Count, "Reading videos " + h + " of " + videos.Count);
             });
             List<FilaVideo> salida = filas.Where(f => f != null)
                 .OrderByDescending(f => f.Procesar).ThenBy(f => f.Carpeta, StringComparer.OrdinalIgnoreCase).ToList();
-            rep.Log("Por procesar: " + salida.Count(f => f.Procesar) + " (" + Texto.Tamano(salida.Where(f => f.Procesar).Sum(f => f.Bytes)) + ")");
+            rep.Log("To process: " + salida.Count(f => f.Procesar) + " (" + Texto.Tamano(salida.Where(f => f.Procesar).Sum(f => f.Bytes)) + ")");
             return salida;
         }
 
@@ -112,34 +112,34 @@ namespace CoolChartManager.Funciones
             f.Procesar = false;
             if (!i.TieneVideo)
             {
-                f.Accion = "Omitir: no tiene imagen";
+                f.Accion = "Skip: no picture";
                 return;
             }
             if (i.Comentario.IndexOf(Medios.MarcaComprimido, StringComparison.Ordinal) >= 0)
             {
-                f.Accion = "Omitir: ya comprimido";
+                f.Accion = "Skip: already compressed";
                 return;
             }
             int alto = Math.Min(i.Alto, i.Ancho);      // los verticales cuentan por el lado corto
             if (alto > alturaMax)
             {
                 f.Procesar = true;
-                f.Accion = "Comprimir a " + alturaMax + "p";
+                f.Accion = "Compress to " + alturaMax + "p";
                 return;
             }
             if (Array.IndexOf(Biblioteca.VideoReproducible, ext) < 0)
             {
                 f.Procesar = true;
-                f.Accion = "Convertir a MP4 (" + ext + " no se reproduce)";
+                f.Accion = "Convert to MP4 (" + ext + " won't play)";
                 return;
             }
             if (recomprimir)
             {
                 f.Procesar = true;
-                f.Accion = "Recomprimir";
+                f.Accion = "Recompress";
                 return;
             }
-            f.Accion = "Omitir: ya cumple el límite";
+            f.Accion = "Skip: within the limit";
         }
 
         public static string Aplicar(List<FilaVideo> filas, int alturaMax, int calidad, bool quitarAudio,
@@ -147,9 +147,9 @@ namespace CoolChartManager.Funciones
         {
             Herramientas.Exigir("ffmpeg.exe", "ffprobe.exe");
             List<FilaVideo> tareas = filas.Where(f => f.Procesar).ToList();
-            if (tareas.Count == 0) return "No hay videos que comprimir.";
+            if (tareas.Count == 0) return "No videos to compress.";
             Medios.Codificador cod = Medios.Detectar(Ajustes.Texto("codificador", "auto"), rep.Cancelacion);
-            rep.Log("Codificador: " + cod.Descripcion + " · calidad " + calidad + " · " + paralelos + " a la vez");
+            rep.Log("Encoder: " + cod.Descripcion + " · quality " + calidad + " · " + paralelos + " at a time");
 
             double[] avance = new double[tareas.Count];
             long antes = 0, despues = 0;
@@ -160,12 +160,12 @@ namespace CoolChartManager.Funciones
             {
                 double s = 0;
                 lock (candado) { foreach (double a in avance) s += a; }
-                rep.Progreso(s / tareas.Count, "Comprimiendo: " + terminados + " de " + tareas.Count + " terminados");
+                rep.Progreso(s / tareas.Count, "Compressing: " + terminados + " of " + tareas.Count + " done");
             };
             Parallel.For(0, tareas.Count, op, k =>
             {
                 FilaVideo f = tareas[k];
-                f.Estado = "Comprimiendo...";
+                f.Estado = "Compressing...";
                 try
                 {
                     long nuevo = Uno(f, alturaMax, calidad, quitarAudio, cod, rep, p => { avance[k] = p; informar(); });
@@ -182,22 +182,22 @@ namespace CoolChartManager.Funciones
                 }
                 catch (CanceladoException)
                 {
-                    f.Estado = "Cancelado";
+                    f.Estado = "Canceled";
                     throw;
                 }
                 catch (Exception ex)
                 {
                     lock (candado) errores++;
                     f.Estado = "Error: " + ex.Message;
-                    rep.Log("Error en " + f.Carpeta + "\\" + f.Archivo + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error in " + f.Carpeta + "\\" + f.Archivo + ": " + ex.Message, Nivel.Error);
                 }
                 avance[k] = 1;
                 lock (candado) terminados++;
                 informar();
             });
-            string msg = hechos + " video(s) procesado(s): " + Texto.Tamano(antes) + " → " + Texto.Tamano(despues)
-                + (antes > 0 ? " (ahorro de " + Texto.Tamano(Math.Max(0, antes - despues)) + ")" : "")
-                + (errores > 0 ? ". " + errores + " con error (ver registro)." : ".");
+            string msg = hechos + " video(s) processed: " + Texto.Tamano(antes) + " → " + Texto.Tamano(despues)
+                + (antes > 0 ? " (saved " + Texto.Tamano(Math.Max(0, antes - despues)) + ")" : "")
+                + (errores > 0 ? ". " + errores + " failed (see the log)." : ".");
             if (errores > 0 && hechos == 0) throw new IOException(msg);
             return msg;
         }
@@ -211,7 +211,7 @@ namespace CoolChartManager.Funciones
             string final = Path.Combine(carpeta, baseNombre + ".mp4");
             if (!final.Equals(f.Ruta, StringComparison.OrdinalIgnoreCase) && File.Exists(final))
             {
-                throw new IOException("ya existe " + baseNombre + ".mp4 en la carpeta");
+                throw new IOException(baseNombre + ".mp4 already exists in the folder");
             }
             string tmp = Path.Combine(carpeta, baseNombre + ".ccm-tmp.mp4");
             bool sinAudio = quitarAudio && PuedeIrSinAudio(carpeta);
@@ -224,7 +224,7 @@ namespace CoolChartManager.Funciones
                 {
                     // un codificador por hardware puede rechazar un video
                     // concreto (resolucion rara, perfil...): se reintenta en CPU
-                    rep.Log("  " + cod.Nombre + " falló con " + f.Archivo + "; reintentando con el procesador.", Nivel.Detalle);
+                    rep.Log("  " + cod.Nombre + " failed with " + f.Archivo + "; retrying with the CPU.", Nivel.Detalle);
                     r = Codificar(f, tmp, escalar, alturaMax, calidad, sinAudio, Medios.Codificadores.Last(), rep, progreso);
                 }
                 if (!r.Bien || !File.Exists(tmp) || new FileInfo(tmp).Length == 0)

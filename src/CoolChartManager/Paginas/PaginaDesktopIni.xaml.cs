@@ -30,7 +30,7 @@ namespace CoolChartManager.Paginas
             filas = null;
             tabla.ItemsSource = null;
             btnBorrar.IsEnabled = false;
-            txtResumen.Text = "Las opciones cambiaron: vuelve a buscar.";
+            txtResumen.Text = "The options changed: search again.";
         }
 
         private void Bloquear(bool ocupado)
@@ -47,25 +47,25 @@ namespace CoolChartManager.Paginas
             bool rec = chkRecursivo.IsChecked == true;
             List<FilaArchivo> r = null;
             filas = null;
-            bool ok = await tarea.Ejecutar("Buscando desktop.ini", rep => { r = DesktopIni.Buscar(raiz, rec, rep); return null; });
+            bool ok = await tarea.Ejecutar("Looking for desktop.ini", rep => { r = DesktopIni.Buscar(raiz, rec, rep); return null; });
             if (!ok) return;
             filas = r;
             tabla.ItemsSource = filas;
-            txtResumen.Text = filas.Count == 0 ? "No hay ningún desktop.ini en esa ruta."
-                : filas.Count + " archivo(s) desktop.ini encontrados.";
+            txtResumen.Text = filas.Count == 0 ? "There are no desktop.ini files in that folder."
+                : filas.Count + " desktop.ini file(s) found.";
             btnBorrar.IsEnabled = filas.Count > 0;
         }
 
         private async void Borrar_Click(object sender, RoutedEventArgs e)
         {
             if (filas == null || filas.Count == 0) return;
-            if (MessageBox.Show(Window.GetWindow(this), "Se borrarán " + filas.Count + " archivo(s) desktop.ini.\n\n¿Continuar?",
-                    "Borrar desktop.ini", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Window.GetWindow(this), "This will delete " + filas.Count + " desktop.ini file(s).\n\nContinue?",
+                    "Delete desktop.ini", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             List<FilaArchivo> copia = filas;
-            bool ok = await tarea.Ejecutar("Borrando desktop.ini", rep => DesktopIni.Borrar(copia, rep));
+            bool ok = await tarea.Ejecutar("Deleting desktop.ini", rep => DesktopIni.Borrar(copia, rep));
             filas = null;
             btnBorrar.IsEnabled = false;
-            if (ok) txtResumen.Text = "Listo. Vuelve a buscar para comprobar.";
+            if (ok) txtResumen.Text = "Done. Search again to check.";
             tabla.Items.Refresh();
         }
     }

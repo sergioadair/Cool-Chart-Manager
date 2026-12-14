@@ -30,7 +30,7 @@ namespace CoolChartManager.Funciones
             int vistos = 0;
             foreach (string f in Biblioteca.Archivos(raiz, recursivo, rep.Cancelacion))
             {
-                if (++vistos % 500 == 0) rep.Progreso(-1, "Revisando archivos... " + vistos);
+                if (++vistos % 500 == 0) rep.Progreso(-1, "Checking files... " + vistos);
                 if (!Path.GetFileName(f).Equals("desktop.ini", StringComparison.OrdinalIgnoreCase)) continue;
                 long t = 0;
                 try { t = new FileInfo(f).Length; } catch (Exception) { }
@@ -42,7 +42,7 @@ namespace CoolChartManager.Funciones
                     Tamano = Texto.Tamano(t)
                 });
             }
-            rep.Log("Archivos revisados: " + vistos + "; desktop.ini encontrados: " + salida.Count);
+            rep.Log("Files checked: " + vistos + "; desktop.ini found: " + salida.Count);
             return salida;
         }
 
@@ -52,7 +52,7 @@ namespace CoolChartManager.Funciones
             for (int i = 0; i < filas.Count; i++)
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
-                rep.Progreso((double)i / filas.Count, "Borrando " + (i + 1) + " de " + filas.Count);
+                rep.Progreso((double)i / filas.Count, "Deleting " + (i + 1) + " of " + filas.Count);
                 try
                 {
                     if (File.Exists(filas[i].Ruta))
@@ -61,17 +61,17 @@ namespace CoolChartManager.Funciones
                         File.Delete(filas[i].Ruta);
                     }
                     borrados++;
-                    filas[i].Nota = "Borrado";
-                    rep.Log("Borrado: " + filas[i].Ruta, Nivel.Detalle);
+                    filas[i].Nota = "Deleted";
+                    rep.Log("Deleted: " + filas[i].Ruta, Nivel.Detalle);
                 }
                 catch (Exception ex)
                 {
                     errores++;
                     filas[i].Nota = "Error: " + ex.Message;
-                    rep.Log("Error al borrar " + filas[i].Ruta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error deleting " + filas[i].Ruta + ": " + ex.Message, Nivel.Error);
                 }
             }
-            string msg = borrados + " archivo(s) desktop.ini borrado(s)" + (errores > 0 ? "; " + errores + " con error." : ".");
+            string msg = borrados + " desktop.ini file(s) deleted" + (errores > 0 ? "; " + errores + " failed." : ".");
             if (errores > 0 && borrados == 0) throw new IOException(msg);
             return msg;
         }
@@ -114,7 +114,7 @@ namespace CoolChartManager.Funciones
             foreach (string c in carpetas)
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
-                if (++n % 50 == 0) rep.Progreso((double)n / carpetas.Count, "Revisando carpetas... " + n + " de " + carpetas.Count);
+                if (++n % 50 == 0) rep.Progreso((double)n / carpetas.Count, "Checking folders... " + n + " of " + carpetas.Count);
                 if (!todas && !Biblioteca.EsCancion(c)) continue;
                 if (Biblioteca.VideoDeFondo(c) != null) continue;      // ya esta
                 List<string> videos;
@@ -133,9 +133,9 @@ namespace CoolChartManager.Funciones
                 List<string> notas = new List<string>();
                 if (Array.IndexOf(Biblioteca.VideoReproducible, ext) < 0)
                 {
-                    notas.Add("el juego no reproduce " + ext + ": conviértelo con \"Comprimir videos\"");
+                    notas.Add("the game can't play " + ext + ": convert it with \"Compress videos\"");
                 }
-                if (videos.Count > 1) notas.Add("hay " + (videos.Count - 1) + " video(s) más; se dejan como están");
+                if (videos.Count > 1) notas.Add("there are " + (videos.Count - 1) + " more video(s); left as they are");
                 salida.Add(new FilaArchivo
                 {
                     Ruta = elegido,
@@ -147,7 +147,7 @@ namespace CoolChartManager.Funciones
                     Nota = string.Join("; ", notas)
                 });
             }
-            rep.Log("Carpetas revisadas: " + carpetas.Count + "; videos por renombrar: " + salida.Count);
+            rep.Log("Folders checked: " + carpetas.Count + "; videos to rename: " + salida.Count);
             return salida;
         }
 
@@ -158,23 +158,23 @@ namespace CoolChartManager.Funciones
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
                 FilaArchivo f = filas[i];
-                rep.Progreso((double)i / filas.Count, "Renombrando " + (i + 1) + " de " + filas.Count);
+                rep.Progreso((double)i / filas.Count, "Renaming " + (i + 1) + " of " + filas.Count);
                 try
                 {
-                    if (File.Exists(f.Destino)) throw new IOException("ya existe " + Path.GetFileName(f.Destino));
+                    if (File.Exists(f.Destino)) throw new IOException("already exists: " + Path.GetFileName(f.Destino));
                     File.Move(f.Ruta, f.Destino);
                     hechos++;
-                    f.Nota = "Renombrado";
+                    f.Nota = "Renamed";
                     rep.Log(f.Carpeta + ": " + f.Archivo + " → " + f.Nuevo, Nivel.Detalle);
                 }
                 catch (Exception ex)
                 {
                     errores++;
                     f.Nota = "Error: " + ex.Message;
-                    rep.Log("Error en " + f.Carpeta + ": " + ex.Message, Nivel.Error);
+                    rep.Log("Error in " + f.Carpeta + ": " + ex.Message, Nivel.Error);
                 }
             }
-            string msg = hechos + " video(s) renombrado(s)" + (errores > 0 ? "; " + errores + " con error." : ".");
+            string msg = hechos + " video(s) renamed" + (errores > 0 ? "; " + errores + " failed." : ".");
             if (errores > 0 && hechos == 0) throw new IOException(msg);
             return msg;
         }

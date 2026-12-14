@@ -37,7 +37,7 @@ namespace CoolChartManager.Core
             }, ct);
             if (!r.Bien)
             {
-                throw new IOException("ffprobe no pudo leer " + Path.GetFileName(ruta) + ": " + r.Cola(2));
+                throw new IOException("ffprobe could not read " + Path.GetFileName(ruta) + ": " + r.Cola(2));
             }
             InfoMedio info = new InfoMedio();
             Dictionary<string, object> raiz = Json.Objeto(Json.Leer(r.Salida));
@@ -288,7 +288,7 @@ namespace CoolChartManager.Core
                     }, ct);
                     if (datos <= 0)
                     {
-                        Log.Warning("[Video] sin pista de audio utilizable en " + Path.GetFileName(video)
+                        Log.Warning("[Video] no usable audio track in " + Path.GetFileName(video)
                             + ": " + r.Cola(2));
                         return null;
                     }
@@ -300,8 +300,8 @@ namespace CoolChartManager.Core
                 {
                     Normalizacion.Aplicar(tmp, ganancia);
                 }
-                Log.Msg("[Video] audio extraido de " + Path.GetFileName(video) + ": "
-                    + Texto.Duracion(datos / 4.0 / 48000) + ", volumen x" + ganancia.ToString("0.00", CultureInfo.InvariantCulture)
+                Log.Msg("[Video] audio extracted from " + Path.GetFileName(video) + ": "
+                    + Texto.Duracion(datos / 4.0 / 48000) + ", volume x" + ganancia.ToString("0.00", CultureInfo.InvariantCulture)
                     + " (" + (20.0 * Math.Log10(Math.Max(0.0001, ganancia))).ToString("+0.0;-0.0", CultureInfo.InvariantCulture) + " dB)");
 
                 // A opus; si este ffmpeg no lo tiene, a ogg; y si tampoco, se
@@ -350,7 +350,7 @@ namespace CoolChartManager.Core
                 Opciones = q => new[] { "-c:v", "h264_amf", "-quality", "balanced", "-rc", "cqp", "-qp_i", q.ToString(), "-qp_p", (q + 2).ToString(), "-pix_fmt", "nv12" } },
             new Codificador { Nombre = "h264_qsv", Descripcion = "Intel (Quick Sync)",
                 Opciones = q => new[] { "-c:v", "h264_qsv", "-preset", "veryfast", "-global_quality", q.ToString(), "-pix_fmt", "nv12" } },
-            new Codificador { Nombre = "libx264", Descripcion = "Procesador (x264)",
+            new Codificador { Nombre = "libx264", Descripcion = "CPU (x264)",
                 Opciones = q => new[] { "-c:v", "libx264", "-preset", "veryfast", "-crf", q.ToString(), "-pix_fmt", "yuv420p" } },
         };
 
@@ -383,7 +383,7 @@ namespace CoolChartManager.Core
                     if (r.Bien)
                     {
                         detectado = c;
-                        Log.Msg("[Video] codificador: " + c.Descripcion + " (" + c.Nombre + ")");
+                        Log.Msg("[Video] encoder: " + c.Descripcion + " (" + c.Nombre + ")");
                         return c;
                     }
                 }

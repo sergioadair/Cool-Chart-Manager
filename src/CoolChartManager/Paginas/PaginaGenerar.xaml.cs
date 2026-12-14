@@ -46,7 +46,7 @@ namespace CoolChartManager.Paginas
                 filasArch = null;
                 tablaArch.ItemsSource = null;
                 btnGenerarArch.IsEnabled = false;
-                txtResumenArch.Text = "La carpeta cambió: vuelve a buscar.";
+                txtResumenArch.Text = "The folder changed: search again.";
             };
             Bloquear(false);
         }
@@ -72,8 +72,8 @@ namespace CoolChartManager.Paginas
         private void ResumenYt()
         {
             int pend = cola.Count(f => !f.Hecho);
-            txtResumenYt.Text = cola.Count == 0 ? "Añade links de YouTube con su nombre \"Artista - Canción\"."
-                : pend + " por generar" + (cola.Count > pend ? " · " + (cola.Count - pend) + " terminadas" : "");
+            txtResumenYt.Text = cola.Count == 0 ? "Add YouTube links with their \"Artist - Song\" name."
+                : pend + " to generate" + (cola.Count > pend ? " · " + (cola.Count - pend) + " done" : "");
             if (!cargando) Bloquear(tarea.Ocupado);
         }
 
@@ -93,7 +93,7 @@ namespace CoolChartManager.Paginas
             string url = txtUrl.Text.Trim();
             if (!YouTube.EsUrl(url))
             {
-                MessageBox.Show(Window.GetWindow(this), "Escribe o pega un link de YouTube.", "Generar charts",
+                MessageBox.Show(Window.GetWindow(this), "Type or paste a YouTube link.", "Generate charts",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 txtUrl.Focus();
                 return;
@@ -125,27 +125,27 @@ namespace CoolChartManager.Paginas
         {
             List<FilaYouTube> sin = cola.Where(x => !x.Hecho && x.Nombre.Trim().Length == 0).ToList();
             if (sin.Count == 0) return;
-            await tarea.Ejecutar("Leyendo títulos", rep =>
+            await tarea.Ejecutar("Reading titles", rep =>
             {
                 Herramientas.Exigir("yt-dlp.exe");
                 for (int i = 0; i < sin.Count; i++)
                 {
                     if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
                     FilaYouTube f = sin[i];
-                    rep.Progreso((double)i / sin.Count, "Leyendo título " + (i + 1) + " de " + sin.Count);
-                    f.Estado = "Leyendo título...";
+                    rep.Progreso((double)i / sin.Count, "Reading title " + (i + 1) + " of " + sin.Count);
+                    f.Estado = "Reading title...";
                     try
                     {
                         VideoYouTube v = YouTube.Info(f.Url, rep.Cancelacion);
                         f.Nombre = Texto.NombreArchivo(Texto.TituloACancion(v.Titulo, v.Canal));
-                        f.Estado = "Pendiente (revisa el nombre)";
+                        f.Estado = "Pending (check the name)";
                         rep.Log("\"" + v.Titulo + "\" [" + v.Canal + "] → " + f.Nombre);
                     }
-                    catch (CanceladoException) { f.Estado = "Pendiente"; throw; }
+                    catch (CanceladoException) { f.Estado = "Pending"; throw; }
                     catch (Exception ex)
                     {
-                        f.Estado = "Sin nombre: escríbelo";
-                        rep.Log("No se pudo leer el título de " + f.Url + ": " + ex.Message, Nivel.Aviso);
+                        f.Estado = "No name: type it";
+                        rep.Log("Could not read the title of " + f.Url + ": " + ex.Message, Nivel.Aviso);
                     }
                 }
                 return null;
@@ -156,9 +156,9 @@ namespace CoolChartManager.Paginas
         private async void Pegar_Click(object sender, RoutedEventArgs e)
         {
             if (!destino.Valida()) return;
-            string texto = DialogoTexto.Pedir(Window.GetWindow(this), "Pegar lista",
-                "Una canción por línea: el link y, si quieres, el nombre \"Artista - Canción\" (antes o después del link, "
-                + "separado por espacio, tabulador, | o ;). Las que no tengan nombre lo tomarán del título del video.",
+            string texto = DialogoTexto.Pedir(Window.GetWindow(this), "Paste list",
+                "One song per line: the link and, optionally, the \"Artist - Song\" name (before or after the link, "
+                + "separated by a space, tab, | or ;). Songs without a name take it from the video title.",
                 Clipboard.ContainsText() && ReUrl.IsMatch(Clipboard.GetText()) ? Clipboard.GetText() : "");
             if (texto == null) return;
             int n = 0;
@@ -176,11 +176,11 @@ namespace CoolChartManager.Paginas
             Guardar();
             if (n == 0)
             {
-                MessageBox.Show(Window.GetWindow(this), "No encontré ningún link en el texto.", "Pegar lista",
+                MessageBox.Show(Window.GetWindow(this), "No links found in the text.", "Paste list",
                     MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
-            tarea.Log(n + " canción(es) añadidas a la lista.");
+            tarea.Log(n + " song(s) added to the list.");
             await CompletarNombres();
         }
 
@@ -217,8 +217,8 @@ namespace CoolChartManager.Paginas
             List<FilaYouTube> sel = tablaYt.SelectedItems.OfType<FilaYouTube>().ToList();
             if (sel.Count == 0)
             {
-                MessageBox.Show(Window.GetWindow(this), "Selecciona en la tabla las filas a las que aplicar el destino y la resolución.",
-                    "Generar charts", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Window.GetWindow(this), "Select the rows in the table to apply the destination and resolution to.",
+                    "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             if (!destino.Valida()) return;
@@ -251,8 +251,8 @@ namespace CoolChartManager.Paginas
             List<FilaYouTube> sinNombre = pend.Where(f => Texto.NombreArchivo(f.Nombre).Length == 0).ToList();
             if (sinNombre.Count > 0)
             {
-                MessageBox.Show(Window.GetWindow(this), sinNombre.Count + " fila(s) no tienen nombre \"Artista - Canción\". Escríbelo en la tabla.",
-                    "Generar charts", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Window.GetWindow(this), sinNombre.Count + " row(s) have no \"Artist - Song\" name. Type it in the table.",
+                    "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             // dos filas que irian a la misma carpeta
@@ -260,13 +260,13 @@ namespace CoolChartManager.Paginas
                 .Where(g => g.Count() > 1).Select(g => g.First().Nombre).ToList();
             if (repetidas.Count > 0)
             {
-                MessageBox.Show(Window.GetWindow(this), "Estas canciones están dos veces con el mismo destino:\n\n"
-                    + string.Join("\n", repetidas), "Generar charts", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(Window.GetWindow(this), "These songs appear twice with the same destination:\n\n"
+                    + string.Join("\n", repetidas), "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
             if (pend.Count == 0) return;
             List<FilaYouTube> copia = cola.ToList();
-            await tarea.Ejecutar("Generando charts", rep => GenerarCharts.DesdeYouTube(copia, rep));
+            await tarea.Ejecutar("Generating charts", rep => GenerarCharts.DesdeYouTube(copia, rep));
             Guardar();
             ResumenYt();
         }
@@ -279,13 +279,13 @@ namespace CoolChartManager.Paginas
             List<FilaGenerar> r = null;
             filasArch = null;
             tablaArch.ItemsSource = null;
-            bool ok = await tarea.Ejecutar("Buscando audios y videos", rep => { r = GenerarCharts.Buscar(raiz, rep); return null; });
+            bool ok = await tarea.Ejecutar("Looking for audio and video files", rep => { r = GenerarCharts.Buscar(raiz, rep); return null; });
             if (!ok) return;
             filasArch = r;
             tablaArch.ItemsSource = filasArch;
             txtResumenArch.Text = filasArch.Count == 0
-                ? "No hay audios ni videos sin chart en esa carpeta."
-                : filasArch.Count + " canción(es) por generar. Revisa que artista y canción salgan bien del nombre del archivo.";
+                ? "No audio or video files without a chart in that folder."
+                : filasArch.Count + " song(s) to generate. Check that the artist and song are read correctly from the file name.";
             Bloquear(false);
         }
 
@@ -294,10 +294,10 @@ namespace CoolChartManager.Paginas
             if (filasArch == null) return;
             int n = filasArch.Count(f => !f.Hecho);
             if (n == 0) return;
-            if (MessageBox.Show(Window.GetWindow(this), "Se generarán " + n + " chart(s). Los archivos sueltos se moverán a su propia carpeta."
-                    + "\n\n¿Continuar?", "Generar charts", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(Window.GetWindow(this), "This will generate " + n + " chart(s). Loose files will be moved into their own folder."
+                    + "\n\nContinue?", "Generate charts", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             List<FilaGenerar> copia = filasArch;
-            await tarea.Ejecutar("Generando charts", rep => GenerarCharts.DesdeArchivos(copia, rep));
+            await tarea.Ejecutar("Generating charts", rep => GenerarCharts.DesdeArchivos(copia, rep));
             Bloquear(tarea.Ocupado);
         }
     }
@@ -336,8 +336,8 @@ namespace CoolChartManager.Paginas
             };
             Grid.SetRow(caja, 1);
             StackPanel botones = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-            Button ok = new Button { Content = "Añadir", IsDefault = false, Style = (Style)Application.Current.FindResource("BotonPrimario") };
-            Button cancelar = new Button { Content = "Cancelar", IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
+            Button ok = new Button { Content = "Add", IsDefault = false, Style = (Style)Application.Current.FindResource("BotonPrimario") };
+            Button cancelar = new Button { Content = "Cancel", IsCancel = true, Margin = new Thickness(8, 0, 0, 0) };
             ok.Click += delegate { w.DialogResult = true; };
             botones.Children.Add(ok);
             botones.Children.Add(cancelar);

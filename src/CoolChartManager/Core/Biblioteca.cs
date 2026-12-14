@@ -197,7 +197,7 @@ namespace CoolChartManager.Core
             List<string> salida = new List<string>();
             if (!Directory.Exists(raiz))
             {
-                throw new DirectoryNotFoundException("La carpeta no existe: " + raiz);
+                throw new DirectoryNotFoundException("The folder does not exist: " + raiz);
             }
             if (File.Exists(Path.Combine(raiz, "song.ini")))
             {

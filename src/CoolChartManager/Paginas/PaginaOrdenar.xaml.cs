@@ -34,19 +34,19 @@ namespace CoolChartManager.Paginas
             switch (c)
             {
                 case CriterioOrden.Anio:
-                    dirAsc.Content = "Más antiguo primero"; dirDesc.Content = "Más reciente primero"; break;
+                    dirAsc.Content = "Oldest first"; dirDesc.Content = "Newest first"; break;
                 case CriterioOrden.FechaCreacion:
-                    dirAsc.Content = "Más antiguo primero"; dirDesc.Content = "Más reciente primero"; break;
+                    dirAsc.Content = "Oldest first"; dirDesc.Content = "Newest first"; break;
                 case CriterioOrden.Vistas:
-                    dirAsc.Content = "Menos vistas primero"; dirDesc.Content = "Más vistas primero"; break;
+                    dirAsc.Content = "Fewest views first"; dirDesc.Content = "Most views first"; break;
                 default:
-                    dirAsc.Content = "De la A a la Z"; dirDesc.Content = "De la Z a la A"; break;
+                    dirAsc.Content = "A to Z"; dirDesc.Content = "Z to A"; break;
             }
             bool vistas = c == CriterioOrden.Vistas;
             chkRefrescar.Visibility = vistas ? Visibility.Visible : Visibility.Collapsed;
             txtAyudaVistas.Visibility = vistas ? Visibility.Visible : Visibility.Collapsed;
-            colValor.Header = c == CriterioOrden.Anio ? "Año" : c == CriterioOrden.FechaCreacion ? "Creado"
-                : c == CriterioOrden.Vistas ? "Vistas" : "Clave de orden";
+            colValor.Header = c == CriterioOrden.Anio ? "Year" : c == CriterioOrden.FechaCreacion ? "Created"
+                : c == CriterioOrden.Vistas ? "Views" : "Sort key";
             chkPorCarpeta.IsEnabled = chkRecursivo.IsChecked == true;
         }
 
@@ -81,7 +81,7 @@ namespace CoolChartManager.Paginas
             if (filas == null) return;
             txtResumen.Tag = null;
             btnAplicar.IsEnabled = false;
-            txtResumen.Text = "Las opciones cambiaron: vuelve a analizar para ver el nuevo orden.";
+            txtResumen.Text = "The options changed: analyze again to see the new order.";
         }
 
         private void Bloquear(bool ocupado)
@@ -102,7 +102,7 @@ namespace CoolChartManager.Paginas
             bool refrescar = chkRefrescar.IsChecked == true;
             List<FilaOrden> resultado = null;
             txtResumen.Tag = null;
-            bool ok = await tarea.Ejecutar("Analizando", rep =>
+            bool ok = await tarea.Ejecutar("Analyzing", rep =>
             {
                 resultado = Ordenar.Analizar(raiz, rec, porCarpeta, c, desc, refrescar, rep);
                 return null;
@@ -112,21 +112,21 @@ namespace CoolChartManager.Paginas
             Mostrar();
             if (filas.Count == 0)
             {
-                txtResumen.Text = rec ? "No hay canciones (carpetas con song.ini) en esa ruta."
-                    : "No hay canciones en esa carpeta. Si están en subcarpetas, marca \"recursivo\".";
+                txtResumen.Text = rec ? "No songs (folders with song.ini) in that folder."
+                    : "No songs in that folder. If they are in subfolders, check \"recursive\".";
                 btnAplicar.IsEnabled = false;
                 return;
             }
             int cambian = filas.Count(f => f.Cambia);
             int sin = filas.Count(f => f.SinValor);
             int grupos = filas.Select(f => f.Grupo).Distinct().Count();
-            txtResumen.Text = filas.Count + " canciones"
-                + (porCarpeta ? " en " + grupos + " carpetas" : "")
-                + " · " + cambian + " cambian de posición"
-                + (sin > 0 ? " · " + sin + " sin " + (c == CriterioOrden.Vistas ? "video" : "valor") + " (al final)" : "");
+            txtResumen.Text = filas.Count + " songs"
+                + (porCarpeta ? " in " + grupos + " folders" : "")
+                + " · " + cambian + " change position"
+                + (sin > 0 ? " · " + sin + " without " + (c == CriterioOrden.Vistas ? "video" : "value") + " (at the end)" : "");
             txtResumen.Tag = "listo";
             btnAplicar.IsEnabled = cambian > 0;
-            if (cambian == 0) txtResumen.Text += " — ya están en este orden.";
+            if (cambian == 0) txtResumen.Text += " — already in this order.";
         }
 
         private void Mostrar()
@@ -144,19 +144,19 @@ namespace CoolChartManager.Paginas
         {
             if (filas == null) return;
             int cambian = filas.Count(f => f.Cambia);
-            if (MessageBox.Show(Window.GetWindow(this), "Se actualizará playlist_track en " + cambian
-                    + " song.ini.\n\n¿Aplicar el orden?", "Ordenar canciones", MessageBoxButton.YesNo,
+            if (MessageBox.Show(Window.GetWindow(this), "playlist_track will be updated in " + cambian
+                    + " song.ini files.\n\nApply the order?", "Sort songs", MessageBoxButton.YesNo,
                     MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 return;
             }
             List<FilaOrden> copia = filas;
-            bool ok = await tarea.Ejecutar("Aplicando orden", rep => Ordenar.Aplicar(copia, rep));
+            bool ok = await tarea.Ejecutar("Applying order", rep => Ordenar.Aplicar(copia, rep));
             if (ok)
             {
                 foreach (FilaOrden f in copia) f.Actual = f.Nuevo.ToString(CultureInfo.InvariantCulture);
                 tabla.Items.Refresh();
-                txtResumen.Text = "Orden aplicado a " + copia.Count + " canciones.";
+                txtResumen.Text = "Order applied to " + copia.Count + " songs.";
                 txtResumen.Tag = null;
                 btnAplicar.IsEnabled = false;
             }

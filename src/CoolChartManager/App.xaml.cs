@@ -37,14 +37,14 @@ namespace CoolChartManager
             // nada: se registra y se ensena.
             DispatcherUnhandledException += delegate (object s, DispatcherUnhandledExceptionEventArgs a)
             {
-                Log.AlArchivo("sin atrapar: " + a.Exception, Nivel.Error);
-                MessageBox.Show("Ocurrio un error inesperado:\n\n" + a.Exception.Message,
+                Log.AlArchivo("unhandled: " + a.Exception, Nivel.Error);
+                MessageBox.Show("An unexpected error occurred:\n\n" + a.Exception.Message,
                     "Cool Chart Manager", MessageBoxButton.OK, MessageBoxImage.Error);
                 a.Handled = true;
             };
             TaskScheduler.UnobservedTaskException += delegate (object s, UnobservedTaskExceptionEventArgs a)
             {
-                Log.AlArchivo("tarea sin observar: " + a.Exception, Nivel.Error);
+                Log.AlArchivo("unobserved task: " + a.Exception, Nivel.Error);
                 a.SetObserved();
             };
             AppDomain.CurrentDomain.UnhandledException += delegate (object s, UnhandledExceptionEventArgs a)

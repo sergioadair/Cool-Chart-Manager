@@ -169,7 +169,7 @@ namespace CoolChartManager.Generador
                 if (!File.Exists(f)) continue;
                 string destino = Path.Combine(carpeta, Path.GetFileName(f));
                 File.Move(f, destino);
-                Log.Detalle("suelto: " + Path.GetFileName(f) + " -> " + Path.GetFileName(carpeta) + "\\");
+                Log.Detalle("loose file: " + Path.GetFileName(f) + " -> " + Path.GetFileName(carpeta) + "\\");
             }
             p.Carpeta = carpeta;
             p.Existe = true;
@@ -285,7 +285,7 @@ namespace CoolChartManager.Generador
             motivo = "";
             if (TieneChart(carpeta))
             {
-                motivo = "ya tiene chart";
+                motivo = "already has a chart";
                 return false;
             }
             string audio = AudioDe(carpeta);
@@ -297,31 +297,31 @@ namespace CoolChartManager.Generador
             {
                 if (videoOriginal == null)
                 {
-                    motivo = "no hay audio ni video";
+                    motivo = "no audio or video";
                     return false;
                 }
-                if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — sacando el audio del video...");
+                if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — extracting the audio from the video...");
                 audio = Medios.ExtraerAudio(videoOriginal, carpeta,
                     rep != null ? rep.Cancelacion : System.Threading.CancellationToken.None);
                 if (audio == null)
                 {
-                    motivo = "no se pudo sacar el audio del video";
+                    motivo = "could not extract the audio from the video";
                     return false;
                 }
             }
 
-            if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — analizando el audio...");
+            if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — analyzing the audio...");
             ChartDesdeAudio.Resultado r = ChartDesdeAudio.Generar(audio);
             if (r.notas.Count < 8)
             {
-                motivo = r.aviso.Length > 0 ? r.aviso : "muy pocas notas";
+                motivo = r.aviso.Length > 0 ? r.aviso : "too few notes";
                 return false;
             }
 
             string nombre, artista;
             Titular(Path.GetFileName(carpeta), nombreAudio, nombreVideo, out artista, out nombre);
 
-            if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — escribiendo el chart...");
+            if (rep != null) rep.Progreso(-1, Path.GetFileName(carpeta) + " — writing the chart...");
             audio = Renombrar(audio);
             RenombrarVideo(carpeta);
             string chart = Path.Combine(carpeta, "notes.chart");
@@ -329,13 +329,13 @@ namespace CoolChartManager.Generador
             EscribirIni(carpeta, r, nombre, artista);
             int dificultades = Puntuar(carpeta, chart);
 
-            motivo = r.notas.Count.ToString() + " notas, " + r.bpm.ToString("0", CultureInfo.InvariantCulture) + " bpm"
-                + ", trastes " + Reparto(r.notas) + " por "
-                + (r.conTono >= ChartDesdeAudio.MinimoConTono ? "tono" : "brillo")
-                + (r.ternario ? ", rejilla ternaria" : "")
-                + ", " + r.compasesCopiados + "/" + r.compases + " compases repetidos"
-                + ", " + r.fases.Count + " frases de Star Power"
-                + (dificultades > 0 ? ", dificultad calculada" : "");
+            motivo = r.notas.Count.ToString() + " notes, " + r.bpm.ToString("0", CultureInfo.InvariantCulture) + " bpm"
+                + ", frets " + Reparto(r.notas) + " by "
+                + (r.conTono >= ChartDesdeAudio.MinimoConTono ? "pitch" : "brightness")
+                + (r.ternario ? ", triplet grid" : "")
+                + ", " + r.compasesCopiados + "/" + r.compases + " measures repeated"
+                + ", " + r.fases.Count + " Star Power phrases"
+                + (dificultades > 0 ? ", difficulty rated" : "");
             return true;
         }
 
@@ -373,7 +373,7 @@ namespace CoolChartManager.Generador
             }
             catch (Exception ex)
             {
-                Log.Warning("dificultad: " + ex.Message);
+                Log.Warning("difficulty: " + ex.Message);
                 return 0;
             }
         }
@@ -426,7 +426,7 @@ namespace CoolChartManager.Generador
             }
             catch (Exception ex)
             {
-                Log.Warning("renombrar: " + ex.Message);
+                Log.Warning("rename: " + ex.Message);
                 return audio;
             }
         }

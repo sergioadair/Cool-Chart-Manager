@@ -11,9 +11,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Descargar videos" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Text="Download videos" Style="{StaticResource TituloPagina}"/>
             <TextBlock Style="{StaticResource Descripcion}"
-                       Text="Busca en YouTube el video oficial de cada canción que no tiene uno, lo descarga a su carpeta como 'video' y lo sincroniza con el audio. Se salta toda carpeta con un archivo llamado 'video' (también video.txt, tu marca de &quot;no quiero video aquí&quot;)."/>
+                       Text="Searches YouTube for the official video of each song that doesn't have one, downloads it into its folder as 'video' and syncs it with the audio. Skips any folder with a file named 'video' (including video.txt, your &quot;no video here&quot; mark)."/>
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource TarjetaBorde}">
@@ -27,17 +27,17 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Carpeta" Style="{StaticResource Etiqueta}"/>
+                <TextBlock Text="Folder" Style="{StaticResource Etiqueta}"/>
                 <p:SelectorCarpeta x:Name="carpeta" Grid.Column="1" Clave="descargar_carpeta"/>
 
-                <TextBlock Grid.Row="1" Text="Resolución máx." Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                <TextBlock Grid.Row="1" Text="Max resolution" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
                 <ComboBox x:Name="cmbAltura" Grid.Row="1" Grid.Column="1" Width="120" HorizontalAlignment="Left" Margin="0,12,0,0"
                           SelectionChanged="Opcion_Changed"/>
 
                 <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
-                    <CheckBox x:Name="chkRecursivo" Content="Buscar también en subcarpetas (recursivo)" Click="Opcion_Changed"/>
-                    <CheckBox x:Name="chkSincronizar" Content="Sincronizar cada video al descargarlo" Click="Opcion_Changed"
-                              ToolTip="Si no, quedan con video_start_time = -1 y puedes sincronizarlos luego en &quot;Sincronizar audio-video&quot;."/>
+                    <CheckBox x:Name="chkRecursivo" Content="Also search subfolders (recursive)" Click="Opcion_Changed"/>
+                    <CheckBox x:Name="chkSincronizar" Content="Sync each video after downloading it" Click="Opcion_Changed"
+                              ToolTip="Otherwise they are left with video_start_time = -1 and you can sync them later in &quot;Sync audio and video&quot;."/>
                 </WrapPanel>
             </Grid>
         </Border>
@@ -50,23 +50,23 @@
                 </Grid.RowDefinitions>
                 <DockPanel Margin="16,12,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="btnBuscar" Content="Buscar" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
-                        <Button x:Name="btnDescargar" Content="Descargar" Margin="8,0,0,0" IsEnabled="False" Click="Descargar_Click"/>
-                        <Button x:Name="btnRechazar" Content="Rechazar video" Margin="8,0,0,0" IsEnabled="False" Click="Rechazar_Click"
-                                ToolTip="Borra el video de las filas seleccionadas y crea video.txt para que no se vuelva a descargar."/>
-                        <Button x:Name="btnQuitar" Content="Quitar de la lista" Margin="8,0,0,0" IsEnabled="False" Click="Quitar_Click"/>
+                        <Button x:Name="btnBuscar" Content="Search" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
+                        <Button x:Name="btnDescargar" Content="Download" Margin="8,0,0,0" IsEnabled="False" Click="Descargar_Click"/>
+                        <Button x:Name="btnRechazar" Content="Reject video" Margin="8,0,0,0" IsEnabled="False" Click="Rechazar_Click"
+                                ToolTip="Deletes the video of the selected rows and creates video.txt so it won't be downloaded again."/>
+                        <Button x:Name="btnQuitar" Content="Remove from list" Margin="8,0,0,0" IsEnabled="False" Click="Quitar_Click"/>
                     </StackPanel>
                     <TextBlock x:Name="txtResumen" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
-                               Text="Pulsa Buscar para ver las canciones sin video."/>
+                               Text="Click Search to see the songs without a video."/>
                 </DockPanel>
                 <DataGrid x:Name="tabla" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="True" SelectionMode="Extended"
                           SelectionChanged="Tabla_Seleccion" MouseDoubleClick="Tabla_DobleClic">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Artista" Binding="{Binding Artista}" Width="1.3*"/>
-                        <DataGridTextColumn Header="Canción" Binding="{Binding Cancion}" Width="1.3*"/>
-                        <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="1.6*"/>
-                        <DataGridTextColumn Header="Video elegido" Binding="{Binding Video}" Width="2*"/>
-                        <DataGridTextColumn Header="Carpeta" Binding="{Binding Carpeta}" Width="1.6*"/>
+                        <DataGridTextColumn Header="Artist" Binding="{Binding Artista}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Song" Binding="{Binding Cancion}" Width="1.3*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.6*"/>
+                        <DataGridTextColumn Header="Chosen video" Binding="{Binding Video}" Width="2*"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="1.6*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

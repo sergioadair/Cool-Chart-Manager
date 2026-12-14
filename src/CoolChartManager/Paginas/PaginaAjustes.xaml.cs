@@ -18,7 +18,7 @@ namespace CoolChartManager.Paginas
         public PaginaAjustes()
         {
             InitializeComponent();
-            cmbCodificador.Items.Add(new ComboBoxItem { Content = "Automático (probar el mejor)", Tag = "auto" });
+            cmbCodificador.Items.Add(new ComboBoxItem { Content = "Automatic (try the best)", Tag = "auto" });
             foreach (Medios.Codificador c in Medios.Codificadores)
             {
                 cmbCodificador.Items.Add(new ComboBoxItem { Content = c.Descripcion, Tag = c.Nombre });
@@ -29,7 +29,7 @@ namespace CoolChartManager.Paginas
             {
                 if ((string)((ComboBoxItem)cmbCodificador.Items[i]).Tag == elegido) cmbCodificador.SelectedIndex = i;
             }
-            txtCodificador.Text = elegido == "auto" ? "Se prueba la tarjeta gráfica al comprimir; si no hay, x264 (procesador)." : "";
+            txtCodificador.Text = elegido == "auto" ? "Tries the graphics card when compressing; if there is none, x264 (CPU)." : "";
             txtNps.Text = Ajustes.Decimal("difficulty_reference_nps", 14.0).ToString(CultureInfo.InvariantCulture);
             cargando = false;
             tarea.OcupadoCambio += delegate { contenido.IsEnabled = !tarea.Ocupado; };
@@ -46,7 +46,7 @@ namespace CoolChartManager.Paginas
             {
                 gridHerramientas.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
                 TextBlock n = new TextBlock { Text = Programas[i].Replace(".exe", ""), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) };
-                TextBlock e = new TextBlock { Text = "comprobando...", Foreground = (System.Windows.Media.Brush)FindResource("TextoSuave"),
+                TextBlock e = new TextBlock { Text = "checking...", Foreground = (System.Windows.Media.Brush)FindResource("TextoSuave"),
                     TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 4, 0, 4) };
                 Grid.SetRow(n, i);
                 Grid.SetRow(e, i);
@@ -66,7 +66,7 @@ namespace CoolChartManager.Paginas
                 {
                     bool opcional = p == "deno.exe";
                     if (!opcional) faltaAlguno = true;
-                    e.Text = opcional ? "No está (opcional)" : "No encontrado";
+                    e.Text = opcional ? "Not found (optional)" : "Not found";
                     e.Foreground = (System.Windows.Media.Brush)FindResource(opcional ? "TextoSuave" : "Peligro");
                 }
                 else
@@ -97,24 +97,24 @@ namespace CoolChartManager.Paginas
         {
             bool ffmpeg = Herramientas.Ffmpeg == null || Herramientas.Ffprobe == null;
             bool yt = Herramientas.YtDlp == null;
-            await tarea.Ejecutar("Descargando herramientas", rep =>
+            await tarea.Ejecutar("Downloading tools", rep =>
             {
                 if (yt) Herramientas.DescargarYtDlp(rep);
                 if (ffmpeg) Herramientas.DescargarFfmpeg(rep);
-                return "Listo: los programas están en " + Herramientas.CarpetaTools;
+                return "Done: the programs are in " + Herramientas.CarpetaTools;
             });
             Comprobar();
         }
 
         private async void Actualizar_Click(object sender, RoutedEventArgs e)
         {
-            await tarea.Ejecutar("Actualizando yt-dlp", rep => { Herramientas.ActualizarYtDlp(rep); return null; });
+            await tarea.Ejecutar("Updating yt-dlp", rep => { Herramientas.ActualizarYtDlp(rep); return null; });
             Comprobar();
         }
 
         private async void Deno_Click(object sender, RoutedEventArgs e)
         {
-            await tarea.Ejecutar("Descargando deno", rep => { Herramientas.DescargarDeno(rep); return null; });
+            await tarea.Ejecutar("Downloading deno", rep => { Herramientas.DescargarDeno(rep); return null; });
             Comprobar();
         }
 
@@ -130,8 +130,8 @@ namespace CoolChartManager.Paginas
             if (cargando) return;
             string n = (string)((ComboBoxItem)cmbCodificador.SelectedItem).Tag;
             Ajustes.Poner("codificador", n);
-            txtCodificador.Text = n == "auto" ? "Se prueba la tarjeta gráfica al comprimir; si no hay, x264 (procesador)."
-                : n == "libx264" ? "Más lento, funciona en cualquier equipo." : "Si falla, se usa x264 automáticamente.";
+            txtCodificador.Text = n == "auto" ? "Tries the graphics card when compressing; if there is none, x264 (CPU)."
+                : n == "libx264" ? "Slower, works on any PC." : "If it fails, x264 is used automatically.";
         }
 
         private void Nps_LostFocus(object sender, RoutedEventArgs e)
@@ -148,16 +148,16 @@ namespace CoolChartManager.Paginas
         private void TextoCache()
         {
             int n = CacheVistas.Cuantas;
-            txtCache.Text = n + " canciones con sus vistas guardadas. \"Ordenar por vistas\" solo consulta YouTube para las que no están aquí "
-                + "(o si marcas \"Volver a consultar YouTube\").";
+            txtCache.Text = n + " songs with saved views. Sorting by \"YouTube views\" only looks up the songs that aren't here "
+                + "(or if you check \"Look up YouTube again\").";
         }
 
         private void Importar_Click(object sender, RoutedEventArgs e)
         {
             Microsoft.Win32.OpenFileDialog d = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "Importar caché de vistas",
-                Filter = "Caché de vistas (*.json)|*.json|Todos los archivos|*.*",
+                Title = "Import views cache",
+                Filter = "Views cache (*.json)|*.json|All files|*.*",
                 FileName = "youtube_cache.json"
             };
             if (d.ShowDialog(Window.GetWindow(this)) != true) return;
@@ -165,20 +165,20 @@ namespace CoolChartManager.Paginas
             {
                 int nuevas = CacheVistas.Importar(d.FileName);
                 TextoCache();
-                MessageBox.Show(Window.GetWindow(this), nuevas + " canciones nuevas añadidas a la caché.", "Importar caché",
+                MessageBox.Show(Window.GetWindow(this), nuevas + " new songs added to the cache.", "Import cache",
                     MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(Window.GetWindow(this), "No se pudo importar: " + ex.Message, "Importar caché",
+                MessageBox.Show(Window.GetWindow(this), "Could not import: " + ex.Message, "Import cache",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
         private void Vaciar_Click(object sender, RoutedEventArgs e)
         {
-            if (MessageBox.Show(Window.GetWindow(this), "Se borrarán las " + CacheVistas.Cuantas + " vistas guardadas y habrá que volver a "
-                    + "consultar YouTube para cada canción.\n\n¿Vaciar la caché?", "Caché de vistas", MessageBoxButton.YesNo,
+            if (MessageBox.Show(Window.GetWindow(this), "This deletes the " + CacheVistas.Cuantas + " saved views, and YouTube will have to be "
+                    + "looked up again for every song.\n\nClear the cache?", "Views cache", MessageBoxButton.YesNo,
                     MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
             CacheVistas.Vaciar();
             TextoCache();

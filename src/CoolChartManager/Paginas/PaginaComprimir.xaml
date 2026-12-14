@@ -11,9 +11,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Margin="0,0,0,16">
-            <TextBlock Text="Comprimir videos" Style="{StaticResource TituloPagina}"/>
+            <TextBlock Text="Compress videos" Style="{StaticResource TituloPagina}"/>
             <TextBlock Style="{StaticResource Descripcion}"
-                       Text="Baja a la resolución elegida los videos de fondo que la superan y los guarda como MP4 H.264, que es lo que mejor reproduce el juego. Cada video comprimido queda marcado y no se vuelve a comprimir aunque pases la herramienta otra vez: no pierde calidad en cada pasada."/>
+                       Text="Scales background videos above the chosen resolution down to it and saves them as H.264 MP4, which the game plays best. Every compressed video is tagged and never compressed again, even if you run the tool again, so no quality is lost on each pass."/>
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource TarjetaBorde}">
@@ -27,25 +27,25 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <TextBlock Text="Carpeta" Style="{StaticResource Etiqueta}"/>
+                <TextBlock Text="Folder" Style="{StaticResource Etiqueta}"/>
                 <p:SelectorCarpeta x:Name="carpeta" Grid.Column="1" Clave="comprimir_carpeta"/>
 
-                <TextBlock Grid.Row="1" Text="Límite" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                <TextBlock Grid.Row="1" Text="Limit" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
                 <WrapPanel Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
-                    <ComboBox x:Name="cmbAltura" Width="120" SelectionChanged="Opcion_Changed" ToolTip="Resolución máxima (lado corto del video)">
+                    <ComboBox x:Name="cmbAltura" Width="120" SelectionChanged="Opcion_Changed" ToolTip="Maximum resolution (short side of the video)">
                         <ComboBoxItem Content="360p"/>
                         <ComboBoxItem Content="480p"/>
                         <ComboBoxItem Content="720p"/>
                         <ComboBoxItem Content="1080p"/>
                         <ComboBoxItem Content="1440p"/>
                     </ComboBox>
-                    <TextBlock Text="Calidad" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="{StaticResource TextoSuave}"/>
+                    <TextBlock Text="Quality" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="{StaticResource TextoSuave}"/>
                     <ComboBox x:Name="cmbCalidad" Width="200" SelectionChanged="Opcion_Changed">
-                        <ComboBoxItem Content="Alta (archivos más grandes)"/>
-                        <ComboBoxItem Content="Media (recomendada)"/>
-                        <ComboBoxItem Content="Baja (archivos más pequeños)"/>
+                        <ComboBoxItem Content="High (larger files)"/>
+                        <ComboBoxItem Content="Medium (recommended)"/>
+                        <ComboBoxItem Content="Low (smaller files)"/>
                     </ComboBox>
-                    <TextBlock Text="A la vez" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="{StaticResource TextoSuave}"/>
+                    <TextBlock Text="At a time" VerticalAlignment="Center" Margin="18,0,8,0" Foreground="{StaticResource TextoSuave}"/>
                     <ComboBox x:Name="cmbParalelos" Width="60" SelectionChanged="Opcion_Changed">
                         <ComboBoxItem Content="1"/>
                         <ComboBoxItem Content="2"/>
@@ -55,11 +55,11 @@
                 </WrapPanel>
 
                 <WrapPanel Grid.Row="2" Grid.Column="1" Margin="0,10,0,0">
-                    <CheckBox x:Name="chkRecursivo" Content="Buscar también en subcarpetas (recursivo)" Click="Opcion_Changed"/>
-                    <CheckBox x:Name="chkSinAudio" Content="Quitar el audio del video" Click="Opcion_Changed"
-                              ToolTip="El juego usa el audio del chart, no el del video. Solo se quita en canciones que tienen su propio audio y cuyo video ya está sincronizado (el sincronizador lo necesita)."/>
-                    <CheckBox x:Name="chkRecomprimir" Content="Recomprimir también los que ya cumplen el límite" Click="Opcion_Changed"
-                              ToolTip="Para ahorrar más espacio en videos que no pasan del límite. Solo se hace una vez: quedan marcados."/>
+                    <CheckBox x:Name="chkRecursivo" Content="Also search subfolders (recursive)" Click="Opcion_Changed"/>
+                    <CheckBox x:Name="chkSinAudio" Content="Remove the video's audio" Click="Opcion_Changed"
+                              ToolTip="The game uses the chart's audio, not the video's. It is only removed in songs that have their own audio and whose video is already synced (syncing needs it)."/>
+                    <CheckBox x:Name="chkRecomprimir" Content="Also recompress videos already within the limit" Click="Opcion_Changed"
+                              ToolTip="Saves more space on videos under the limit. Only done once: they get tagged."/>
                 </WrapPanel>
             </Grid>
         </Border>
@@ -72,22 +72,22 @@
                 </Grid.RowDefinitions>
                 <DockPanel Margin="16,12,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button x:Name="btnBuscar" Content="Analizar" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
-                        <Button x:Name="btnComprimir" Content="Comprimir" Margin="8,0,0,0" IsEnabled="False" Click="Comprimir_Click"/>
+                        <Button x:Name="btnBuscar" Content="Analyze" Style="{StaticResource BotonPrimario}" Click="Buscar_Click"/>
+                        <Button x:Name="btnComprimir" Content="Compress" Margin="8,0,0,0" IsEnabled="False" Click="Comprimir_Click"/>
                     </StackPanel>
-                    <CheckBox x:Name="chkSoloProcesar" DockPanel.Dock="Right" Content="Ver solo los que se procesan" Margin="0,0,16,0" Click="SoloProcesar_Click"/>
+                    <CheckBox x:Name="chkSoloProcesar" DockPanel.Dock="Right" Content="Show only the ones to process" Margin="0,0,16,0" Click="SoloProcesar_Click"/>
                     <TextBlock x:Name="txtResumen" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
-                               Text="Pulsa Analizar para ver qué videos se comprimirían."/>
+                               Text="Click Analyze to see which videos would be compressed."/>
                 </DockPanel>
                 <DataGrid x:Name="tabla" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="Carpeta" Binding="{Binding Carpeta}" Width="2.5*"/>
-                        <DataGridTextColumn Header="Archivo" Binding="{Binding Archivo}" Width="*"/>
-                        <DataGridTextColumn Header="Resolución" Binding="{Binding Resolucion}" Width="90"/>
-                        <DataGridTextColumn Header="Códec" Binding="{Binding Codec}" Width="65"/>
-                        <DataGridTextColumn Header="Tamaño" Binding="{Binding Tamano}" Width="75"/>
-                        <DataGridTextColumn Header="Acción" Binding="{Binding Accion}" Width="1.5*"/>
-                        <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="2.5*"/>
+                        <DataGridTextColumn Header="File" Binding="{Binding Archivo}" Width="*"/>
+                        <DataGridTextColumn Header="Resolution" Binding="{Binding Resolucion}" Width="90"/>
+                        <DataGridTextColumn Header="Codec" Binding="{Binding Codec}" Width="65"/>
+                        <DataGridTextColumn Header="Size" Binding="{Binding Tamano}" Width="75"/>
+                        <DataGridTextColumn Header="Action" Binding="{Binding Accion}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.5*"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Grid>

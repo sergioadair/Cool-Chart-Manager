@@ -24,6 +24,7 @@ namespace CoolChartManager
         public MainWindow()
         {
             InitializeComponent();
+            items.Add(new ItemNav { Icono = "", Nombre = "Explorer", Crear = () => new PaginaExplorador() });
             items.Add(new ItemNav { Icono = "", Nombre = "Sort songs", Crear = () => new PaginaOrdenar() });
             items.Add(new ItemNav { Icono = "", Nombre = "Generate charts", Crear = () => new PaginaGenerar() });
             items.Add(new ItemNav { Icono = "", Nombre = "Download videos", Crear = () => new PaginaDescargar() });

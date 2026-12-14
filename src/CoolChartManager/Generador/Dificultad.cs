@@ -617,8 +617,64 @@ namespace CoolChartManager.Generador
         // ----------------------------------------------------------- formula -
         public static bool Calcular(string chartPath, bool esMidi, out Perfil perfil)
         {
-            perfil = null;
             ChartInfo info = esMidi ? ParseMidi(chartPath) : ParseChart(chartPath);
+            return Calcular(info, out perfil);
+        }
+
+        // Para el explorador de Cool Chart Manager: con UNA lectura del chart,
+        // los niveles que trae cada instrumento (bit 0 Easy ... bit 3 Expert,
+        // con el nombre de pista de InstrumentosChart) y, si se pide, el
+        // perfil. null si el chart no se puede leer.
+        public static Dictionary<string, int> Niveles(string chartPath, bool esMidi, bool conPerfil,
+                                                      out Perfil perfil)
+        {
+            perfil = null;
+            ChartInfo info;
+            try
+            {
+                info = esMidi ? ParseMidi(chartPath) : ParseChart(chartPath);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
+            if (info == null)
+            {
+                return null;
+            }
+            Dictionary<string, int> niveles = new Dictionary<string, int>();
+            foreach (KeyValuePair<string, Dictionary<int, Dictionary<long, int>>> inst in info.tracks)
+            {
+                int mascara = 0;
+                foreach (KeyValuePair<int, Dictionary<long, int>> d in inst.Value)
+                {
+                    if (d.Key >= 0 && d.Key < 4 && d.Value.Count > 0)
+                    {
+                        mascara |= 1 << d.Key;
+                    }
+                }
+                if (mascara != 0)
+                {
+                    niveles[inst.Key] = mascara;
+                }
+            }
+            if (conPerfil)
+            {
+                try
+                {
+                    Calcular(info, out perfil);
+                }
+                catch (Exception)
+                {
+                    perfil = null;
+                }
+            }
+            return niveles;
+        }
+
+        private static bool Calcular(ChartInfo info, out Perfil perfil)
+        {
+            perfil = null;
             if (info == null || info.tracks.Count == 0)
             {
                 return false;

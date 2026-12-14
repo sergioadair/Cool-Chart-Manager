@@ -15,6 +15,7 @@ namespace CoolChartManager.Core
     //   CoolChartManager.exe --prueba <salida.txt> sincronizar <carpeta> [escribir]
     //   CoolChartManager.exe --prueba <salida.txt> buscar <consulta>
     //   CoolChartManager.exe --prueba <salida.txt> ordenar <carpeta> <criterio 0-5> [desc]
+    //   CoolChartManager.exe --prueba <salida.txt> explorar <carpeta> <consulta> [filtros] [accion]
     public static class Pruebas
     {
         private class ReporteArchivo : IReporte
@@ -118,6 +119,71 @@ namespace CoolChartManager.Core
                         List<FilaOrden> f = Ordenar.Analizar(args[3], true, false, (CriterioOrden)int.Parse(args[4]), false, false, rep);
                         foreach (FilaOrden x in f) rep.Log(x.Nuevo + " (antes " + x.Actual + ") | " + x.Valor + " | " + x.Carpeta);
                         rep.Log(Ordenar.Aplicar(f, rep), Nivel.Exito);
+                    }
+                    else if (que == "explorar")
+                    {
+                        // explorar <carpeta> <consulta> [filtro...] [accion]
+                        // filtros: a= c= al= ch= y=desde-hasta g=desde-hasta
+                        //          ins=Guitar i=desde-hasta n=mascara v=0|1|2
+                        // accion:  editar:campo=valor,... | mover:<destino>
+                        //          | borrarvideo | bloquearvideo | eliminar
+                        //          (sobre el primer resultado)
+                        DateTime t0 = DateTime.Now;
+                        List<FichaChart> todas = Explorador.Cargar(args[3], true, rep);
+                        rep.Log("cargadas " + todas.Count + " en " + (DateTime.Now - t0).TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture) + " s");
+                        FiltroExplorador fl = new FiltroExplorador { General = args.Length > 4 ? args[4] : "" };
+                        string accion = null;
+                        for (int i = 5; i < args.Length; i++)
+                        {
+                            string a = args[i];
+                            int eq = a.IndexOf('=');
+                            string k = eq > 0 ? a.Substring(0, eq) : a, v = eq > 0 ? a.Substring(eq + 1) : "";
+                            Func<int, int?> parte = n => { string[] r = v.Split('-'); return n < r.Length && r[n].Length > 0 ? int.Parse(r[n]) : (int?)null; };
+                            if (k == "a") fl.Artista = v;
+                            else if (k == "c") fl.Cancion = v;
+                            else if (k == "al") fl.Album = v;
+                            else if (k == "ch") fl.Charter = v;
+                            else if (k == "y") { fl.AnioDesde = parte(0); fl.AnioHasta = parte(1); }
+                            else if (k == "g") { fl.GlobalDesde = parte(0); fl.GlobalHasta = parte(1); }
+                            else if (k == "i") { fl.IntensidadDesde = parte(0); fl.IntensidadHasta = parte(1); }
+                            else if (k == "ins") fl.Instrumento = Array.Find(InstrumentoExplorador.Todos, x => x.Nombre == v);
+                            else if (k == "n") fl.Niveles = int.Parse(v);
+                            else if (k == "v") fl.Video = int.Parse(v);
+                            else accion = a;
+                        }
+                        t0 = DateTime.Now;
+                        List<FichaChart> r2 = Explorador.Filtrar(todas, fl);
+                        rep.Log("resultados " + r2.Count + " en " + (DateTime.Now - t0).TotalMilliseconds.ToString("0") + " ms");
+                        foreach (FichaChart x in r2.GetRange(0, Math.Min(15, r2.Count)))
+                        {
+                            rep.Log(x.Coinciden + "/" + x.Puntos.ToString("0.0", CultureInfo.InvariantCulture) + " | " + x.Artista + " | " + x.Cancion
+                                + " | " + x.Album + " | " + x.Anio + " | " + x.Charter + " | g=" + x.TextoGlobal + (x.GlobalCalculada ? "*" : "")
+                                + " | int=" + x.TextoIntensidad + " | " + x.TextoNiveles + " | video=" + x.TextoVideo + " | " + x.Carpeta);
+                        }
+                        if (accion != null && r2.Count > 0)
+                        {
+                            List<FichaChart> una = new List<FichaChart> { r2[0] };
+                            if (accion.StartsWith("editar:"))
+                            {
+                                EdicionChart ed = new EdicionChart();
+                                foreach (string par in accion.Substring(7).Split(','))
+                                {
+                                    string[] kv = par.Split(new[] { '=' }, 2);
+                                    if (kv[0] == "artist") ed.Artista = kv[1];
+                                    else if (kv[0] == "name") ed.Cancion = kv[1];
+                                    else if (kv[0] == "album") ed.Album = kv[1];
+                                    else if (kv[0] == "year") ed.Anio = kv[1];
+                                    else if (kv[0] == "folder") ed.Carpeta = kv[1];
+                                    else if (kv[0] == "auto") ed.CarpetaDesdeNombre = true;
+                                }
+                                rep.Log(Explorador.Editar(una, ed, rep), Nivel.Exito);
+                            }
+                            else if (accion.StartsWith("mover:")) rep.Log(Explorador.Mover(una, accion.Substring(6), rep), Nivel.Exito);
+                            else if (accion == "borrarvideo" || accion == "bloquearvideo") rep.Log(Explorador.BorrarVideo(una, accion == "bloquearvideo", rep), Nivel.Exito);
+                            else if (accion == "eliminar") rep.Log(Explorador.Eliminar(una, rep), Nivel.Exito);
+                            FichaChart x = r2[0];
+                            rep.Log("despues: " + x.Artista + " | " + x.Cancion + " | " + x.Album + " | " + x.Anio + " | video=" + x.TextoVideo + " | " + x.Ruta + " | " + x.Estado);
+                        }
                     }
                     else if (que == "ordenar")
                     {

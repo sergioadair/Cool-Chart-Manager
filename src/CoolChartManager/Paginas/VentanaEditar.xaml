@@ -1,0 +1,51 @@
+<Window x:Class="CoolChartManager.Paginas.VentanaEditar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Edit songs" Width="560" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Fondo}" Foreground="{StaticResource Texto}" FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <StackPanel Margin="20">
+        <TextBlock x:Name="txtTitulo" Style="{StaticResource Seccion}" FontSize="15"/>
+        <TextBlock x:Name="txtAyuda" Style="{StaticResource Descripcion}" Margin="0,0,0,14"/>
+        <Border Style="{StaticResource TarjetaBorde}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <TextBlock Text="Artist" Style="{StaticResource Etiqueta}"/>
+                <TextBox x:Name="txtArtista" Grid.Column="1" TextChanged="Campo_Changed"/>
+                <TextBlock Grid.Row="1" Text="Song" Style="{StaticResource Etiqueta}" Margin="0,10,10,0"/>
+                <TextBox x:Name="txtCancion" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" TextChanged="Campo_Changed"/>
+                <TextBlock Grid.Row="2" Text="Album" Style="{StaticResource Etiqueta}" Margin="0,10,10,0"/>
+                <TextBox x:Name="txtAlbum" Grid.Row="2" Grid.Column="1" Margin="0,10,0,0" TextChanged="Campo_Changed"/>
+                <TextBlock Grid.Row="3" Text="Year" Style="{StaticResource Etiqueta}" Margin="0,10,10,0"/>
+                <TextBox x:Name="txtAnio" Grid.Row="3" Grid.Column="1" Margin="0,10,0,0" Width="90" HorizontalAlignment="Left" TextChanged="Campo_Changed"/>
+
+                <TextBlock x:Name="lblCarpeta" Grid.Row="4" Text="Folder" Style="{StaticResource Etiqueta}" Margin="0,16,10,0"/>
+                <DockPanel x:Name="filaCarpeta" Grid.Row="4" Grid.Column="1" Margin="0,16,0,0">
+                    <Button DockPanel.Dock="Right" Content="Use &quot;Artist - Song&quot;" Style="{StaticResource BotonEnlace}"
+                            VerticalAlignment="Center" Margin="10,0,0,0" Click="UsarNombre_Click"/>
+                    <TextBox x:Name="txtCarpeta" TextChanged="Campo_Changed"/>
+                </DockPanel>
+                <CheckBox x:Name="chkCarpetas" Grid.Row="5" Grid.Column="1" Margin="0,12,0,0" Click="Campo_Changed"
+                          Content="Also rename each folder to &quot;Artist - Song&quot;"/>
+            </Grid>
+        </Border>
+        <TextBlock x:Name="txtAviso" Foreground="{StaticResource AvisoCol}" TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Cancel" IsCancel="True" MinWidth="90"/>
+            <Button x:Name="btnGuardar" Content="Save" Style="{StaticResource BotonPrimario}" Margin="8,0,0,0" MinWidth="90"
+                    IsDefault="True" Click="Guardar_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

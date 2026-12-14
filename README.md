@@ -13,6 +13,7 @@ Nothing to install: it uses .NET Framework 4.8, which ships with Windows 10 and 
 
 | Tool | What it does |
 |---|---|
+| **Explorer** | Search your library from one bar (best matches first) or by artist, song, album, charter, year, intensity (`diff_` values), difficulties, Cool Mod's 0-100 difficulty and video. Edit artist, song, album, year and folder name, delete the video, move or delete songs. |
 | **Sort songs** | Sorts by song, artist, artist and song, year, creation date or YouTube views, ascending or descending, with or without subfolders. Shows the result before applying it. |
 | **Generate charts** | Paste YouTube links with their "Artist - Song" name, pick a folder and a resolution, and the app downloads each video and generates its chart. It can also generate charts from audio or video files you already have. |
 | **Download videos** | Searches YouTube for a video for each song that doesn't have one, downloads it and syncs it. |

@@ -233,6 +233,12 @@ namespace CoolChartManager.Paginas
             }
         }
 
+        public void OcultarRegistro()
+        {
+            zonaRegistro.Visibility = Visibility.Collapsed;
+            btnRegistro.Content = "Show log";
+        }
+
         public void LimpiarAviso()
         {
             aviso.Visibility = Visibility.Collapsed;

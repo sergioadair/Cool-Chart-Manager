@@ -5,18 +5,51 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Media;
 using CoolChartManager.Core;
 using CoolChartManager.Generador;
 using Microsoft.VisualBasic.FileIO;
 
 namespace CoolChartManager.Funciones
 {
-    // Lo comun a las dos tablas: cuando el chart ya esta generado, el video
-    // que quedo en la carpeta y si el usuario lo marco para descartarlo.
+    // Lo comun a las dos tablas: los datos del album (opcionales) y, cuando
+    // el chart ya esta generado, el video que quedo en la carpeta y si el
+    // usuario lo marco para descartarlo.
     public abstract class FilaConVideo : INotifyPropertyChanged
     {
         private string video;
-        private bool descartar;
+        private bool descartar, hecho;
+        private string album = "", anio = "", portada = "";
+        private ImageSource miniatura;
+
+        // Vacio = lo que ponga el generador.
+        public string Album { get { return album; } set { album = (value ?? "").Trim(); Cambio("Album"); } }
+        public string Anio { get { return anio; } set { anio = (value ?? "").Trim(); Cambio("Anio"); } }
+        public string Portada
+        {
+            get { return portada; }
+            set
+            {
+                portada = value ?? "";
+                miniatura = null;
+                if (portada.Length > 0)
+                {
+                    try { miniatura = Core.Portada.Miniatura(portada, 48); } catch (Exception) { }
+                }
+                Cambio("Portada"); Cambio("Miniatura"); Cambio("TextoPortada");
+            }
+        }
+        public ImageSource Miniatura { get { return miniatura; } }
+        public string TextoPortada
+        {
+            get { return portada.Length == 0 ? "None" : miniatura == null ? "Not found" : ""; }
+        }
+
+        public abstract string Etiqueta { get; }
+        public bool Hecho { get { return hecho; } set { hecho = value; Cambio("Hecho"); Cambio("Pendiente"); } }
+        public bool Pendiente { get { return !hecho; } }
 
         // Ruta del video de fondo de un chart YA generado; null si no hay.
         public string Video
@@ -43,7 +76,7 @@ namespace CoolChartManager.Funciones
         public string Destino { get { return destino; } set { destino = value ?? ""; Cambio("Destino"); } }
         public int Resolucion { get { return resolucion; } set { resolucion = value; Cambio("Resolucion"); } }
         public override string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
-        public bool Hecho;
+        public override string Etiqueta { get { return nombre.Length > 0 ? nombre : url; } }
     }
 
     public class FilaGenerar : FilaConVideo
@@ -56,8 +89,8 @@ namespace CoolChartManager.Funciones
         public string Titulo { get; set; }
         public string Accion { get; set; }
         public GeneradorAudio.Plan Plan;
-        public bool Hecho;
 
+        public override string Etiqueta { get { return Artista + " - " + Titulo; } }
         public override string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
     }
 
@@ -74,6 +107,66 @@ namespace CoolChartManager.Funciones
     public static class GenerarCharts
     {
         public static readonly int[] Resoluciones = { 360, 480, 720, 1080, 1440, 2160 };
+
+        // ------------------------------------------------ datos del album --
+        public static bool AnioValido(string anio)
+        {
+            return anio.Length == 0 || Regex.IsMatch(anio, "^[0-9]{4}$");
+        }
+
+        // Antes de bajar o mover nada: que lo escrito sirva. Devuelve la
+        // portada ya lista, o null si no se eligio.
+        private static Portada.Imagen Comprobar(FilaConVideo f, IReporte rep)
+        {
+            if (!AnioValido(f.Anio)) throw new ArgumentException("the year must have four digits");
+            return f.Portada.Length == 0 ? null : Portada.Preparar(f.Portada, rep.Cancelacion);
+        }
+
+        // Con el chart ya generado: solo lo que se relleno; lo demas se queda
+        // como lo dejo el generador. Un fallo aqui no invalida el chart.
+        private static void PonerAlbum(FilaConVideo f, string carpeta, Portada.Imagen portada, IReporte rep)
+        {
+            try
+            {
+                if (f.Album.Length > 0 || f.Anio.Length > 0)
+                {
+                    SongIni ini = SongIni.Cargar(Path.Combine(carpeta, "song.ini"));
+                    if (f.Album.Length > 0) ini.Poner("album", f.Album);
+                    if (f.Anio.Length > 0) ini.Poner("year", f.Anio);
+                    ini.Guardar();
+                }
+                if (portada != null) Portada.Poner(carpeta, portada);
+            }
+            catch (Exception ex)
+            {
+                f.Estado = "Done, but the album details failed: " + ex.Message;
+                rep.Log("  the chart was generated, but its album details could not be saved: " + ex.Message, Nivel.Aviso);
+            }
+        }
+
+        // Una linea de "Paste list": el link y, antes o despues, el nombre;
+        // detras del nombre, separados por | o tabulador, el album y el año.
+        public static bool LeerLinea(string linea, out string url, out string nombre, out string album, out string anio)
+        {
+            url = nombre = album = anio = "";
+            Match m = ReUrl.Match(linea);
+            if (!m.Success) return false;
+            url = m.Value.TrimEnd('|', ';', ',');
+            if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) url = "https://" + url;
+            char[] sep = { '\t', '|', ';', ',', ' ', '\r' };
+            string antes = linea.Substring(0, m.Index).Trim(sep);
+            string despues = linea.Substring(m.Index + m.Length).Trim('\r', ' ');
+            // el separador que pega el link con lo que sigue
+            despues = Regex.Replace(m.Value.Substring(m.Value.TrimEnd('|', ';', ',').Length) + despues, @"^[|;,\t]", "");
+            string[] p = (antes.Length == 0 ? despues : despues.Length == 0 ? antes : antes + "|" + despues).Split('|', '\t');
+            nombre = p[0].Trim(sep);
+            if (p.Length > 1) album = p[1].Trim(sep);
+            if (p.Length > 2) anio = p[2].Trim(sep);
+            return true;
+        }
+
+        public static readonly Regex ReUrl = new Regex(@"(https?://|www\.|youtu\.be/|youtube\.com/|music\.youtube\.com/)[^\s|]+",
+            RegexOptions.IgnoreCase);
 
         // ------------------------------------------------------- YouTube ---
         public static string DesdeYouTube(List<FilaYouTube> filas, IReporte rep)
@@ -95,6 +188,7 @@ namespace CoolChartManager.Funciones
                     if (!YouTube.EsUrl(f.Url)) throw new ArgumentException("the link doesn't look like YouTube");
                     if (nombre.Length == 0) throw new ArgumentException("missing the \"Artist - Song\" name");
                     if (!Directory.Exists(f.Destino)) throw new DirectoryNotFoundException("the destination folder does not exist: " + f.Destino);
+                    Portada.Imagen portada = Comprobar(f, rep);
                     string a, c;
                     if (!Texto.PartirArtistaCancion(nombre, out a, out c))
                     {
@@ -129,6 +223,7 @@ namespace CoolChartManager.Funciones
                     }
                     f.Hecho = true;
                     f.Estado = "Done";
+                    PonerAlbum(f, carpeta, portada, rep);
                     f.Video = Biblioteca.VideoDeFondo(carpeta);
                     hechas++;
                     rep.Log("✓ " + nombre + ": " + detalle);
@@ -206,12 +301,14 @@ namespace CoolChartManager.Funciones
                 try
                 {
                     f.Estado = "Generating...";
+                    Portada.Imagen portada = Comprobar(f, rep);
                     string carpeta = GeneradorAudio.Acomodar(f.Plan);
                     string detalle;
                     if (GeneradorAudio.Una(carpeta, out detalle))
                     {
                         f.Hecho = true;
                         f.Estado = "Done";
+                        PonerAlbum(f, carpeta, portada, rep);
                         f.Video = Biblioteca.VideoDeFondo(carpeta);
                         hechas++;
                         rep.Log("✓ " + f.Carpeta + ": " + detalle);
@@ -315,6 +412,9 @@ namespace CoolChartManager.Funciones
                     d["nombre"] = f.Nombre;
                     d["destino"] = f.Destino;
                     d["resolucion"] = f.Resolucion;
+                    if (f.Album.Length > 0) d["album"] = f.Album;
+                    if (f.Anio.Length > 0) d["anio"] = f.Anio;
+                    if (f.Portada.Length > 0) d["portada"] = f.Portada;
                     l.Add(d);
                 }
                 Json.EscribirArchivo(Path.Combine(Herramientas.CarpetaDatos, "cola_youtube.json"), l);
@@ -341,7 +441,10 @@ namespace CoolChartManager.Funciones
                         Url = Json.Cadena(d, "url"),
                         Nombre = Json.Cadena(d, "nombre"),
                         Destino = Json.Cadena(d, "destino"),
-                        Resolucion = (int)(Json.Numero(d, "resolucion") ?? 720)
+                        Resolucion = (int)(Json.Numero(d, "resolucion") ?? 720),
+                        Album = Json.Cadena(d, "album"),
+                        Anio = Json.Cadena(d, "anio"),
+                        Portada = Json.Cadena(d, "portada")
                     });
                 }
             }

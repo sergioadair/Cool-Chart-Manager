@@ -9,8 +9,8 @@ using CoolChartManager.Funciones;
 
 namespace CoolChartManager.Paginas
 {
-    // Editar artista, cancion, album y año (en song.ini) y el nombre de la
-    // carpeta. Con varias canciones a la vez solo se escribe lo que se
+    // Editar artista, cancion, album y año (en song.ini), la portada y el
+    // nombre de la carpeta. Con varias canciones a la vez solo se escribe lo que se
     // cambie: un campo que se deja como estaba no toca nada.
     public partial class VentanaEditar : Window
     {
@@ -27,7 +27,7 @@ namespace CoolChartManager.Paginas
             bool una = fichas.Count == 1;
             txtTitulo.Text = una ? fichas[0].C.Titulo : "Edit " + fichas.Count + " songs";
             txtAyuda.Text = una
-                ? "Changes are written to this song's song.ini. Leave the folder name as it is to keep it."
+                ? "Changes are written to this song's song.ini; the cover is saved in its folder. Leave the folder name as it is to keep it."
                 : "Only the fields you change are written; the others stay as they are in each song. A field that is empty here has different values in the selected songs.";
             Poner(txtArtista, fichas.Select(f => f.C.Artista));
             Poner(txtCancion, fichas.Select(f => f.C.Nombre));
@@ -35,11 +35,14 @@ namespace CoolChartManager.Paginas
             Poner(txtAnio, fichas.Select(f => f.C.AnioTexto));
             if (una)
             {
+                string actual = Portada.Actual(fichas[0].C.Carpeta);
+                portada.Base(actual, actual == null ? "No cover" : "Current cover");
                 Poner(txtCarpeta, new[] { fichas[0].C.NombreCarpeta });
                 chkCarpetas.Visibility = Visibility.Collapsed;
             }
             else
             {
+                portada.Base(null, "Each song keeps its cover");
                 lblCarpeta.Visibility = Visibility.Collapsed;
                 filaCarpeta.Visibility = Visibility.Collapsed;
             }
@@ -66,6 +69,11 @@ namespace CoolChartManager.Paginas
         private void Campo_Changed(object sender, RoutedEventArgs e)
         {
             if (!cargando) Revisar();
+        }
+
+        private void Portada_Cambiada(object sender, EventArgs e)
+        {
+            Revisar();
         }
 
         private void UsarNombre_Click(object sender, RoutedEventArgs e)
@@ -105,7 +113,8 @@ namespace CoolChartManager.Paginas
                 Artista = Cambio(txtArtista),
                 Cancion = Cambio(txtCancion),
                 Album = Cambio(txtAlbum),
-                Anio = Cambio(txtAnio)
+                Anio = Cambio(txtAnio),
+                Portada = portada.Ruta
             };
             if (fichas.Count == 1)
             {
@@ -116,7 +125,7 @@ namespace CoolChartManager.Paginas
             {
                 e.CarpetaDesdeNombre = chkCarpetas.IsChecked == true;
             }
-            bool algo = e.Artista != null || e.Cancion != null || e.Album != null || e.Anio != null
+            bool algo = e.Artista != null || e.Cancion != null || e.Album != null || e.Anio != null || e.Portada != null
                 || e.Carpeta != null || e.CarpetaDesdeNombre;
             return algo ? e : null;
         }

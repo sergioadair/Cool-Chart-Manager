@@ -11,7 +11,7 @@ namespace CoolChartManager.Core
     // Modo de prueba sin ventana, para comprobar las herramientas desde la
     // linea de comandos:
     //
-    //   CoolChartManager.exe --prueba <salida.txt> generar <carpeta> [descartar]
+    //   CoolChartManager.exe --prueba <salida.txt> generar <carpeta> [descartar] [album=X] [year=X] [cover=imagen]
     //   CoolChartManager.exe --prueba <salida.txt> sincronizar <carpeta> [escribir]
     //   CoolChartManager.exe --prueba <salida.txt> buscar <consulta>
     //   CoolChartManager.exe --prueba <salida.txt> ordenar <carpeta> <criterio 0-5> [desc]
@@ -30,6 +30,16 @@ namespace CoolChartManager.Core
             public void Progreso(double fraccion, string estado) { }
         }
 
+        private static void PonerAlbum(FilaConVideo f, string[] args)
+        {
+            foreach (string a in args)
+            {
+                if (a.StartsWith("album=")) f.Album = a.Substring(6);
+                else if (a.StartsWith("year=")) f.Anio = a.Substring(5);
+                else if (a.StartsWith("cover=")) f.Portada = a.Substring(6);
+            }
+        }
+
         public static int Correr(string[] args)
         {
             string salida = args[1];
@@ -44,9 +54,10 @@ namespace CoolChartManager.Core
                     {
                         List<FilaGenerar> f = GenerarCharts.Buscar(args[3], rep);
                         foreach (FilaGenerar x in f) rep.Log("plan: " + x.Carpeta + " <- " + x.Fuente + " | " + x.Artista + " | " + x.Titulo + " | " + x.Accion);
+                        foreach (FilaGenerar x in f) PonerAlbum(x, args);
                         rep.Log(GenerarCharts.DesdeArchivos(f, rep), Nivel.Exito);
                         foreach (FilaGenerar x in f) rep.Log("video: " + x.Carpeta + " | " + x.Video);
-                        if (args.Length > 4 && args[4] == "descartar")
+                        if (Array.IndexOf(args, "descartar") > 0)
                         {
                             rep.Log(GenerarCharts.DescartarVideos(f.ConvertAll(x => (FilaConVideo)x), rep), Nivel.Exito);
                             foreach (FilaGenerar x in f) rep.Log("estado: " + x.Carpeta + " | " + x.Estado + " | " + x.TieneVideo);
@@ -109,7 +120,17 @@ namespace CoolChartManager.Core
                     else if (que == "youtube")
                     {
                         List<FilaYouTube> f = new List<FilaYouTube> { new FilaYouTube { Url = args[4], Nombre = args[5], Destino = args[3], Resolucion = 360 } };
+                        PonerAlbum(f[0], args);
                         rep.Log(GenerarCharts.DesdeYouTube(f, rep), Nivel.Exito);
+                    }
+                    else if (que == "lineas")
+                    {
+                        for (int i = 3; i < args.Length; i++)
+                        {
+                            string u, n, a, y;
+                            bool ok = GenerarCharts.LeerLinea(args[i], out u, out n, out a, out y);
+                            rep.Log(args[i].Replace("\t", "<tab>") + "  ->  " + ok + " [" + u + "] [" + n + "] [" + a + "] [" + y + "]");
+                        }
                     }
                     else if (que == "parsear")
                     {
@@ -179,6 +200,7 @@ namespace CoolChartManager.Core
                                     else if (kv[0] == "name") ed.Cancion = kv[1];
                                     else if (kv[0] == "album") ed.Album = kv[1];
                                     else if (kv[0] == "year") ed.Anio = kv[1];
+                                    else if (kv[0] == "cover") ed.Portada = kv[1];
                                     else if (kv[0] == "folder") ed.Carpeta = kv[1];
                                     else if (kv[0] == "auto") ed.CarpetaDesdeNombre = true;
                                 }

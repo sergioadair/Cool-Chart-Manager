@@ -148,6 +148,8 @@ namespace CoolChartManager.Funciones
     {
         // null = no cambiar
         public string Artista, Cancion, Album, Anio;
+        // la imagen elegida como portada
+        public string Portada;
         // solo con una cancion: el nombre nuevo de la carpeta
         public string Carpeta;
         // con varias: carpeta = "Artista - Cancion"
@@ -525,6 +527,8 @@ namespace CoolChartManager.Funciones
         public static string Editar(List<FichaChart> fichas, EdicionChart e, IReporte rep)
         {
             int hechas = 0, errores = 0;
+            // una vez para todas, y antes de tocar nada
+            Portada.Imagen portada = e.Portada == null ? null : Portada.Preparar(e.Portada, rep.Cancelacion);
             for (int i = 0; i < fichas.Count; i++)
             {
                 if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
@@ -532,12 +536,16 @@ namespace CoolChartManager.Funciones
                 rep.Progreso((double)i / fichas.Count, "Saving " + (i + 1) + " of " + fichas.Count);
                 try
                 {
-                    SongIni ini = File.Exists(f.C.RutaIni) ? SongIni.Cargar(f.C.RutaIni) : SongIni.Nuevo(f.C.RutaIni);
-                    if (e.Artista != null) ini.Poner("artist", e.Artista);
-                    if (e.Cancion != null) ini.Poner("name", e.Cancion);
-                    if (e.Album != null) ini.Poner("album", e.Album);
-                    if (e.Anio != null) ini.Poner("year", e.Anio);
-                    ini.Guardar();
+                    if (e.Artista != null || e.Cancion != null || e.Album != null || e.Anio != null)
+                    {
+                        SongIni ini = File.Exists(f.C.RutaIni) ? SongIni.Cargar(f.C.RutaIni) : SongIni.Nuevo(f.C.RutaIni);
+                        if (e.Artista != null) ini.Poner("artist", e.Artista);
+                        if (e.Cancion != null) ini.Poner("name", e.Cancion);
+                        if (e.Album != null) ini.Poner("album", e.Album);
+                        if (e.Anio != null) ini.Poner("year", e.Anio);
+                        ini.Guardar();
+                    }
+                    if (portada != null) Portada.Poner(f.C.Carpeta, portada);
                     string nueva = e.Carpeta;
                     if (e.CarpetaDesdeNombre)
                     {

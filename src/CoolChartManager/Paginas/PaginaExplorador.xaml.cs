@@ -258,6 +258,7 @@ namespace CoolChartManager.Paginas
                 if (ed.Cancion != null) que.Add("song = " + ed.Cancion);
                 if (ed.Album != null) que.Add("album = " + ed.Album);
                 if (ed.Anio != null) que.Add("year = " + ed.Anio);
+                if (ed.Portada != null) que.Add("cover = " + Path.GetFileName(ed.Portada) + " (the current ones go to the Recycle Bin)");
                 if (ed.CarpetaDesdeNombre) que.Add("folder = \"Artist - Song\"");
                 if (MessageBox.Show(Window.GetWindow(this), "This will change " + sel.Count + " songs:\n\n"
                         + string.Join("\n", que) + "\n\nContinue?", "Explorer", MessageBoxButton.YesNo,

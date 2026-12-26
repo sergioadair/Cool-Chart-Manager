@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -18,9 +17,6 @@ namespace CoolChartManager.Paginas
         private readonly ObservableCollection<FilaYouTube> cola = new ObservableCollection<FilaYouTube>();
         private List<FilaGenerar> filasArch;
         private bool cargando = true;
-
-        private static readonly Regex ReUrl = new Regex(@"(https?://|www\.|youtu\.be/|youtube\.com/|music\.youtube\.com/)\S+",
-            RegexOptions.IgnoreCase);
 
         public PaginaGenerar()
         {
@@ -63,6 +59,9 @@ namespace CoolChartManager.Paginas
             tablaYt.IsReadOnly = ocupado;
             btnPegar.IsEnabled = !ocupado;
             btnQuitar.IsEnabled = !ocupado && tablaYt.SelectedItems.Count > 0;
+            btnAlbumYt.IsEnabled = !ocupado && PendientesSel(tablaYt).Count > 0;
+            btnAlbumArch.IsEnabled = !ocupado && PendientesSel(tablaArch).Count > 0;
+            tablaArch.IsReadOnly = ocupado;
             btnLimpiar.IsEnabled = !ocupado && cola.Any(f => f.Hecho);
             btnGenerarYt.IsEnabled = !ocupado && cola.Any(f => !f.Hecho);
             opcionesArch.IsEnabled = !ocupado;
@@ -167,12 +166,24 @@ namespace CoolChartManager.Paginas
                 txtUrl.Focus();
                 return;
             }
+            if (!GenerarCharts.AnioValido(txtAnio.Text.Trim()))
+            {
+                AvisarAnio();
+                txtAnio.Focus();
+                return;
+            }
             if (!destino.Valida()) return;
             if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) url = "https://" + url;
             FilaYouTube f = Nueva(url, txtNombre.Text.Trim());
+            f.Album = txtAlbum.Text;
+            f.Anio = txtAnio.Text;
+            f.Portada = portada.Ruta;
             cola.Add(f);
             txtUrl.Clear();
             txtNombre.Clear();
+            txtAlbum.Clear();
+            txtAnio.Clear();
+            portada.Ruta = null;
             txtUrl.Focus();
             Guardar();
             if (f.Nombre.Length == 0) await CompletarNombres();
@@ -227,19 +238,19 @@ namespace CoolChartManager.Paginas
             if (!destino.Valida()) return;
             string texto = DialogoTexto.Pedir(Window.GetWindow(this), "Paste list",
                 "One song per line: the link and, optionally, the \"Artist - Song\" name (before or after the link, "
-                + "separated by a space, tab, | or ;). Songs without a name take it from the video title.",
-                Clipboard.ContainsText() && ReUrl.IsMatch(Clipboard.GetText()) ? Clipboard.GetText() : "");
+                + "separated by a space, tab, | or ;). After the name you can add the album and the year, separated by |:\n"
+                + "link | Artist - Song | Album | 1999\nSongs without a name take it from the video title.",
+                Clipboard.ContainsText() && GenerarCharts.ReUrl.IsMatch(Clipboard.GetText()) ? Clipboard.GetText() : "");
             if (texto == null) return;
             int n = 0;
             foreach (string linea in texto.Split('\n'))
             {
-                Match m = ReUrl.Match(linea);
-                if (!m.Success) continue;
-                string url = m.Value.TrimEnd('|', ';', ',');
-                string nombre = (linea.Substring(0, m.Index) + " " + linea.Substring(m.Index + m.Length))
-                    .Trim().Trim('\t', '|', ';', ',', ' ', '\r').Trim();
-                if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) url = "https://" + url;
-                cola.Add(Nueva(url, nombre));
+                string url, nombre, album, anio;
+                if (!GenerarCharts.LeerLinea(linea, out url, out nombre, out album, out anio)) continue;
+                FilaYouTube f = Nueva(url, nombre);
+                f.Album = album;
+                f.Anio = anio;
+                cola.Add(f);
                 n++;
             }
             Guardar();
@@ -257,6 +268,69 @@ namespace CoolChartManager.Paginas
         private void TablaYt_Seleccion(object sender, SelectionChangedEventArgs e)
         {
             Bloquear(tarea.Ocupado);
+        }
+
+        private void TablaArch_Seleccion(object sender, SelectionChangedEventArgs e)
+        {
+            Bloquear(tarea.Ocupado);
+        }
+
+        // Lo ya generado no se cambia desde aqui: para eso esta Explorer.
+        private void Tabla_BeginningEdit(object sender, DataGridBeginningEditEventArgs e)
+        {
+            FilaConVideo f = e.Row.Item as FilaConVideo;
+            if (f != null && f.Hecho) e.Cancel = true;
+        }
+
+        private static List<FilaConVideo> PendientesSel(DataGrid tabla)
+        {
+            return tabla.SelectedItems.OfType<FilaConVideo>().Where(f => !f.Hecho).ToList();
+        }
+
+        private void Album_Click(object sender, RoutedEventArgs e)
+        {
+            DataGrid tabla = sender == btnAlbumYt ? tablaYt : tablaArch;
+            tabla.CommitEdit(DataGridEditingUnit.Row, true);
+            List<FilaConVideo> sel = PendientesSel(tabla);
+            if (sel.Count == 0 || tarea.Ocupado) return;
+            if (new VentanaAlbum(sel) { Owner = Window.GetWindow(this) }.ShowDialog() == true) Guardar();
+        }
+
+        private void PortadaFila_Click(object sender, RoutedEventArgs e)
+        {
+            FilaConVideo f = (sender as FrameworkElement)?.DataContext as FilaConVideo;
+            if (f == null || f.Hecho || tarea.Ocupado) return;
+            string r = SelectorPortada.Pedir(Window.GetWindow(this));
+            if (r == null) return;
+            f.Portada = r;
+            Guardar();
+        }
+
+        private void AvisarAnio()
+        {
+            MessageBox.Show(Window.GetWindow(this), "The year must have four digits, like 1999. Leave it empty if you don't know it.",
+                "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        // Antes de generar: año y portada de cada fila. Mejor ahora que
+        // despues de bajar diez videos.
+        private bool AlbumValido(IEnumerable<FilaConVideo> filas)
+        {
+            FilaConVideo mal = filas.FirstOrDefault(f => !GenerarCharts.AnioValido(f.Anio));
+            if (mal != null)
+            {
+                MessageBox.Show(Window.GetWindow(this), "The year of \"" + mal.Etiqueta + "\" must have four digits, like 1999. Leave it empty if you don't know it.",
+                    "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
+                return false;
+            }
+            mal = filas.FirstOrDefault(f => f.Portada.Length > 0 && !File.Exists(f.Portada));
+            if (mal != null)
+            {
+                MessageBox.Show(Window.GetWindow(this), "The cover of \"" + mal.Etiqueta + "\" no longer exists:\n" + mal.Portada,
+                    "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
+                return false;
+            }
+            return true;
         }
 
         private void TablaYt_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e)
@@ -325,6 +399,7 @@ namespace CoolChartManager.Paginas
                     "Generate charts", MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
+            if (!AlbumValido(pend)) return;
             // dos filas que irian a la misma carpeta
             var repetidas = pend.GroupBy(f => Path.Combine(f.Destino, Texto.NombreArchivo(f.Nombre)).ToLowerInvariant())
                 .Where(g => g.Count() > 1).Select(g => g.First().Nombre).ToList();
@@ -355,7 +430,7 @@ namespace CoolChartManager.Paginas
             tablaArch.ItemsSource = filasArch;
             txtResumenArch.Text = filasArch.Count == 0
                 ? "No audio or video files without a chart in that folder."
-                : filasArch.Count + " song(s) to generate. Check that the artist and song are read correctly from the file name.";
+                : filasArch.Count + " song(s) to generate. Check the artist and song. Album, year and cover are optional.";
             Bloquear(false);
         }
 
@@ -364,6 +439,8 @@ namespace CoolChartManager.Paginas
             if (filasArch == null) return;
             int n = filasArch.Count(f => !f.Hecho);
             if (n == 0) return;
+            tablaArch.CommitEdit(DataGridEditingUnit.Row, true);
+            if (!AlbumValido(filasArch.Where(f => !f.Hecho))) return;
             if (MessageBox.Show(Window.GetWindow(this), "This will generate " + n + " chart(s). Loose files will be moved into their own folder."
                     + "\n\nContinue?", "Generate charts", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
             List<FilaGenerar> copia = filasArch;

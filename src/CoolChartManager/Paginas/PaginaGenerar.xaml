@@ -32,6 +32,7 @@
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <TextBlock Text="Link" Style="{StaticResource Etiqueta}"/>
                             <Grid Grid.Column="1">
@@ -48,8 +49,24 @@
                                 <Button x:Name="btnAnadir" Grid.Column="3" Content="Add" Margin="8,0,0,0" Style="{StaticResource BotonPrimario}" Click="Anadir_Click"/>
                             </Grid>
 
-                            <TextBlock Grid.Row="1" Text="Destination" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                            <TextBlock Grid.Row="1" Text="Album" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
                             <Grid Grid.Row="1" Grid.Column="1" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="70"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="txtAlbum" KeyDown="Entrada_KeyDown" ToolTip="Optional. If you leave it empty, it is &quot;Generated from audio&quot;."/>
+                                <TextBlock Grid.Column="1" Text="Year" VerticalAlignment="Center" Margin="12,0,8,0" Foreground="{StaticResource TextoSuave}"/>
+                                <TextBox x:Name="txtAnio" Grid.Column="2" MaxLength="4" KeyDown="Entrada_KeyDown" ToolTip="Optional."/>
+                                <TextBlock Grid.Column="3" Text="Cover" VerticalAlignment="Center" Margin="12,0,8,0" Foreground="{StaticResource TextoSuave}"/>
+                                <p:SelectorPortada x:Name="portada" Grid.Column="4" ToolTip="Optional. You can also drop an image here."/>
+                            </Grid>
+
+                            <TextBlock Grid.Row="2" Text="Destination" Style="{StaticResource Etiqueta}" Margin="0,12,10,0"/>
+                            <Grid Grid.Row="2" Grid.Column="1" Margin="0,12,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
@@ -62,8 +79,8 @@
                                 <Button x:Name="btnAplicarSel" Grid.Column="3" Content="Apply to selected" Margin="8,0,0,0" Click="AplicarSel_Click"
                                         ToolTip="Sets this destination and resolution on the selected rows of the table."/>
                             </Grid>
-                            <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource Descripcion}"
-                                       Text="Each song is created in Destination\Artist - Song. The destination and resolution here apply to the next songs you add; each row in the table can be changed separately."/>
+                            <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,8,0,0" Style="{StaticResource Descripcion}"
+                                       Text="Each song is created in Destination\Artist - Song. Album, year and cover are optional. The destination and resolution here apply to the next songs you add; each row in the table can be changed separately."/>
                         </Grid>
                     </Border>
 
@@ -77,7 +94,9 @@
                             <DockPanel Margin="16,12,16,12">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button x:Name="btnPegar" Content="Paste list..." Click="Pegar_Click"
-                                            ToolTip="Several songs at once: one link per line, optionally followed by the name."/>
+                                            ToolTip="Several songs at once: one link per line, optionally followed by the name, album and year."/>
+                                    <Button x:Name="btnAlbumYt" Content="Album details..." Margin="8,0,0,0" IsEnabled="False" Click="Album_Click"
+                                            ToolTip="Album, year and cover of the selected songs. You can set them for several at once."/>
                                     <Button x:Name="btnQuitar" Content="Remove" Margin="8,0,0,0" IsEnabled="False" Click="Quitar_Click"/>
                                     <Button x:Name="btnLimpiar" Content="Remove finished" Margin="8,0,0,0" Click="Limpiar_Click"/>
                                     <Button x:Name="btnGenerarYt" Content="Generate charts" Style="{StaticResource BotonPrimario}" Margin="8,0,0,0" Click="GenerarYt_Click"/>
@@ -97,11 +116,27 @@
                             </Border>
                             <DataGrid x:Name="tablaYt" Grid.Row="2" BorderThickness="0,1,0,0" IsReadOnly="False" SelectionMode="Extended"
                                       CanUserAddRows="False" CanUserDeleteRows="False" SelectionChanged="TablaYt_Seleccion"
-                                      CellEditEnding="TablaYt_CellEditEnding">
+                                      BeginningEdit="Tabla_BeginningEdit" CellEditEnding="TablaYt_CellEditEnding">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Artist - Song" Binding="{Binding Nombre, UpdateSourceTrigger=LostFocus}" Width="2*"/>
-                                    <DataGridTextColumn Header="Link" Binding="{Binding Url, UpdateSourceTrigger=LostFocus}" Width="1.6*"/>
-                                    <DataGridTemplateColumn Header="Destination" Width="2*">
+                                    <DataGridTextColumn Header="Link" Binding="{Binding Url, UpdateSourceTrigger=LostFocus}" Width="1.3*"/>
+                                    <DataGridTextColumn Header="Album" Binding="{Binding Album, UpdateSourceTrigger=LostFocus}" Width="1.2*"/>
+                                    <DataGridTextColumn Header="Year" Binding="{Binding Anio, UpdateSourceTrigger=LostFocus}" Width="52"/>
+                                    <DataGridTemplateColumn Header="Cover" Width="98">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="…" Padding="6,0" Margin="4,0,0,0" MinHeight="0" Height="22"
+                                                            IsEnabled="{Binding Pendiente}" Click="PortadaFila_Click" ToolTip="Choose the album cover"/>
+                                                    <Grid ToolTip="{Binding Portada}">
+                                                        <TextBlock Text="{Binding TextoPortada}" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}"/>
+                                                        <Image Source="{Binding Miniatura}" Width="22" Height="22" HorizontalAlignment="Left"/>
+                                                    </Grid>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="Destination" Width="1.5*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <DockPanel>
@@ -113,7 +148,7 @@
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
                                     <DataGridComboBoxColumn x:Name="colResolucion" Header="Resolution" SelectedItemBinding="{Binding Resolucion}" Width="90"/>
-                                    <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.5*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.4*" IsReadOnly="True"/>
                                     <DataGridTemplateColumn x:Name="colVideoYt" Header="Discard video" Width="112" Visibility="Collapsed">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -175,6 +210,8 @@
                             <DockPanel Margin="16,12,16,12">
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button x:Name="btnBuscarArch" Content="Search" Style="{StaticResource BotonPrimario}" Click="BuscarArch_Click"/>
+                                    <Button x:Name="btnAlbumArch" Content="Album details..." Margin="8,0,0,0" IsEnabled="False" Click="Album_Click"
+                                            ToolTip="Album, year and cover of the selected songs. You can set them for several at once."/>
                                     <Button x:Name="btnGenerarArch" Content="Generate charts" Margin="8,0,0,0" IsEnabled="False" Click="GenerarArch_Click"/>
                                 </StackPanel>
                                 <TextBlock x:Name="txtResumenArch" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
@@ -191,14 +228,32 @@
                                     <TextBlock x:Name="txtVideosArch" VerticalAlignment="Center" TextWrapping="Wrap"/>
                                 </DockPanel>
                             </Border>
-                            <DataGrid x:Name="tablaArch" Grid.Row="2" BorderThickness="0,1,0,0" IsReadOnly="True">
+                            <DataGrid x:Name="tablaArch" Grid.Row="2" BorderThickness="0,1,0,0" IsReadOnly="False" SelectionMode="Extended"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" SelectionChanged="TablaArch_Seleccion"
+                                      BeginningEdit="Tabla_BeginningEdit">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="2*"/>
-                                    <DataGridTextColumn Header="File" Binding="{Binding Fuente}" Width="2*"/>
-                                    <DataGridTextColumn Header="Artist" Binding="{Binding Artista}" Width="1.2*"/>
-                                    <DataGridTextColumn Header="Song" Binding="{Binding Titulo}" Width="1.2*"/>
-                                    <DataGridTextColumn Header="Action" Binding="{Binding Accion}" Width="1.3*"/>
-                                    <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.5*"/>
+                                    <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="1.6*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="File" Binding="{Binding Fuente}" Width="1.6*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Artist" Binding="{Binding Artista}" Width="1.2*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Song" Binding="{Binding Titulo}" Width="1.2*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Album" Binding="{Binding Album, UpdateSourceTrigger=LostFocus}" Width="1.2*"/>
+                                    <DataGridTextColumn Header="Year" Binding="{Binding Anio, UpdateSourceTrigger=LostFocus}" Width="52"/>
+                                    <DataGridTemplateColumn Header="Cover" Width="98">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Content="…" Padding="6,0" Margin="4,0,0,0" MinHeight="0" Height="22"
+                                                            IsEnabled="{Binding Pendiente}" Click="PortadaFila_Click" ToolTip="Choose the album cover"/>
+                                                    <Grid ToolTip="{Binding Portada}">
+                                                        <TextBlock Text="{Binding TextoPortada}" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}"/>
+                                                        <Image Source="{Binding Miniatura}" Width="22" Height="22" HorizontalAlignment="Left"/>
+                                                    </Grid>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Action" Binding="{Binding Accion}" Width="1.3*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.4*" IsReadOnly="True"/>
                                     <DataGridTemplateColumn x:Name="colVideoArch" Header="Discard video" Width="112" Visibility="Collapsed">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>

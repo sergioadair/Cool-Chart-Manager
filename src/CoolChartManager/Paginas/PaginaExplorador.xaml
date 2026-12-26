@@ -143,7 +143,7 @@
                 <DockPanel Margin="16,12,16,12">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button x:Name="btnEditar" Content="Edit..." IsEnabled="False" Click="Editar_Click"
-                                ToolTip="Change artist, song, album and year in song.ini, and rename the folder."/>
+                                ToolTip="Change artist, song, album, year and cover, and rename the folder."/>
                         <Button x:Name="btnVideo" Content="Delete video" Margin="8,0,0,0" IsEnabled="False" Click="BorrarVideo_Click"/>
                         <Button x:Name="btnMover" Content="Move..." Margin="8,0,0,0" IsEnabled="False" Click="Mover_Click"/>
                         <Button x:Name="btnEliminar" Content="Delete" Style="{StaticResource BotonPeligro}" Margin="8,0,0,0"

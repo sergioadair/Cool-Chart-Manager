@@ -4,13 +4,36 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text;
 using CoolChartManager.Core;
 using CoolChartManager.Generador;
+using Microsoft.VisualBasic.FileIO;
 
 namespace CoolChartManager.Funciones
 {
+    // Lo comun a las dos tablas: cuando el chart ya esta generado, el video
+    // que quedo en la carpeta y si el usuario lo marco para descartarlo.
+    public abstract class FilaConVideo : INotifyPropertyChanged
+    {
+        private string video;
+        private bool descartar;
+
+        // Ruta del video de fondo de un chart YA generado; null si no hay.
+        public string Video
+        {
+            get { return video; }
+            set { video = value; if (value == null) Descartar = false; Cambio("Video"); Cambio("TieneVideo"); }
+        }
+        public bool TieneVideo { get { return video != null; } }
+        public bool Descartar { get { return descartar; } set { descartar = value; Cambio("Descartar"); } }
+        public abstract string Estado { get; set; }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected void Cambio(string p) { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p)); }
+    }
+
     // Una fila de la lista de YouTube: un link y el nombre que tendra.
-    public class FilaYouTube : INotifyPropertyChanged
+    public class FilaYouTube : FilaConVideo
     {
         private string url = "", nombre = "", destino = "", estado = "Pending";
         private int resolucion = 720;
@@ -19,14 +42,11 @@ namespace CoolChartManager.Funciones
         public string Nombre { get { return nombre; } set { nombre = value ?? ""; Cambio("Nombre"); } }
         public string Destino { get { return destino; } set { destino = value ?? ""; Cambio("Destino"); } }
         public int Resolucion { get { return resolucion; } set { resolucion = value; Cambio("Resolucion"); } }
-        public string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
+        public override string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
         public bool Hecho;
-
-        public event PropertyChangedEventHandler PropertyChanged;
-        private void Cambio(string p) { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p)); }
     }
 
-    public class FilaGenerar : INotifyPropertyChanged
+    public class FilaGenerar : FilaConVideo
     {
         private string estado = "Pending";
 
@@ -38,10 +58,7 @@ namespace CoolChartManager.Funciones
         public GeneradorAudio.Plan Plan;
         public bool Hecho;
 
-        public string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
-
-        public event PropertyChangedEventHandler PropertyChanged;
-        private void Cambio(string p) { PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(p)); }
+        public override string Estado { get { return estado; } set { estado = value; Cambio("Estado"); } }
     }
 
     // La herramienta "Generate Charts From Audio/Video" del mod, sin entrar
@@ -112,6 +129,7 @@ namespace CoolChartManager.Funciones
                     }
                     f.Hecho = true;
                     f.Estado = "Done";
+                    f.Video = Biblioteca.VideoDeFondo(carpeta);
                     hechas++;
                     rep.Log("✓ " + nombre + ": " + detalle);
                 }
@@ -194,6 +212,7 @@ namespace CoolChartManager.Funciones
                     {
                         f.Hecho = true;
                         f.Estado = "Done";
+                        f.Video = Biblioteca.VideoDeFondo(carpeta);
                         hechas++;
                         rep.Log("✓ " + f.Carpeta + ": " + detalle);
                     }
@@ -222,6 +241,62 @@ namespace CoolChartManager.Funciones
                 + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + "."
                 + (hechas > 0 ? "\n\nRescan your songs in Clone Hero to see them." : "");
             if (errores > 0 && hechas == 0) throw new IOException(msg);
+            return msg;
+        }
+
+        // ----------------------------------------------- descartar videos --
+        // El chart ya tiene su audio aparte, asi que el video sobra si no
+        // gusta: va a la papelera y queda video.txt, la marca con la que
+        // "Download videos" se salta la cancion.
+        public static string DescartarVideos(List<FilaConVideo> filas, IReporte rep)
+        {
+            int hechos = 0, errores = 0;
+            for (int i = 0; i < filas.Count; i++)
+            {
+                if (rep.Cancelacion.IsCancellationRequested) throw new CanceladoException();
+                FilaConVideo f = filas[i];
+                if (f.Video == null) continue;
+                string carpeta = Path.GetDirectoryName(f.Video);
+                string nombre = Path.GetFileName(carpeta);
+                rep.Progreso((double)i / filas.Count, "(" + (i + 1) + "/" + filas.Count + ") " + nombre);
+                try
+                {
+                    // sin otra pista, el video ES el audio de la cancion
+                    if (Biblioteca.Pistas(carpeta).Count == 0)
+                    {
+                        throw new IOException("the song has no audio file apart from the video, so the video was kept");
+                    }
+                    for (string v; (v = Biblioteca.VideoDeFondo(carpeta)) != null; )
+                    {
+                        File.SetAttributes(v, FileAttributes.Normal);
+                        FileSystem.DeleteFile(v, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin);
+                        if (File.Exists(v)) throw new IOException("could not delete " + Path.GetFileName(v));
+                    }
+                    FilaYouTube yt = f as FilaYouTube;
+                    File.WriteAllText(Path.Combine(carpeta, "video.txt"),
+                        "Do not download a video for this song (Cool Chart Manager).\r\n"
+                        + (yt == null ? "" : "Discarded: " + yt.Url + "\r\n"), new UTF8Encoding(false));
+                    string ruta = Path.Combine(carpeta, "song.ini");
+                    if (File.Exists(ruta))
+                    {
+                        SongIni ini = SongIni.Cargar(ruta);
+                        ini.Quitar("video_start_time");
+                        ini.Guardar();
+                    }
+                    f.Video = null;
+                    f.Estado = "Done, video discarded (video.txt)";
+                    hechos++;
+                    rep.Log("Video discarded: " + nombre);
+                }
+                catch (Exception ex)
+                {
+                    errores++;
+                    rep.Log("✗ " + nombre + ": " + ex.Message, Nivel.Error);
+                }
+            }
+            string msg = hechos + " video(s) discarded (sent to the Recycle Bin)"
+                + (errores > 0 ? "; " + errores + " failed (see the log)" : "") + ".";
+            if (errores > 0 && hechos == 0) throw new IOException(msg);
             return msg;
         }
 

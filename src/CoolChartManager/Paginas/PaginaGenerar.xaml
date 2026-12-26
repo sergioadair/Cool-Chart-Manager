@@ -71,6 +71,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <DockPanel Margin="16,12,16,12">
@@ -83,7 +84,18 @@
                                 </StackPanel>
                                 <TextBlock x:Name="txtResumenYt" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"/>
                             </DockPanel>
-                            <DataGrid x:Name="tablaYt" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="False" SelectionMode="Extended"
+                            <Border x:Name="barraVideosYt" Grid.Row="1" Background="{StaticResource AcentoSuave}" Padding="16,8" Visibility="Collapsed">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="btnMarcarYt" Content="Mark all" Style="{StaticResource BotonEnlace}" VerticalAlignment="Center"
+                                                Margin="12,0,12,0" Click="MarcarTodos_Click"/>
+                                        <Button x:Name="btnDescartarYt" Content="Discard marked" Click="Descartar_Click"
+                                                ToolTip="Sends the marked videos to the Recycle Bin and leaves a video.txt, so &quot;Download videos&quot; skips those songs. The chart and its audio stay."/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="txtVideosYt" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Border>
+                            <DataGrid x:Name="tablaYt" Grid.Row="2" BorderThickness="0,1,0,0" IsReadOnly="False" SelectionMode="Extended"
                                       CanUserAddRows="False" CanUserDeleteRows="False" SelectionChanged="TablaYt_Seleccion"
                                       CellEditEnding="TablaYt_CellEditEnding">
                                 <DataGrid.Columns>
@@ -102,6 +114,27 @@
                                     </DataGridTemplateColumn>
                                     <DataGridComboBoxColumn x:Name="colResolucion" Header="Resolution" SelectedItemBinding="{Binding Resolucion}" Width="90"/>
                                     <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.5*" IsReadOnly="True"/>
+                                    <DataGridTemplateColumn x:Name="colVideoYt" Header="Discard video" Width="112" Visibility="Collapsed">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="StackPanel">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding TieneVideo}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+                                                    <CheckBox IsChecked="{Binding Descartar, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0"
+                                                              VerticalAlignment="Center" Click="MarcaVideo_Click"/>
+                                                    <Button Content="Play" Padding="8,0" MinHeight="0" Height="22" Click="VerVideo_Click"
+                                                            ToolTip="Watch the video before deciding"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
@@ -136,6 +169,7 @@
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
                             <DockPanel Margin="16,12,16,12">
@@ -146,7 +180,18 @@
                                 <TextBlock x:Name="txtResumenArch" VerticalAlignment="Center" Foreground="{StaticResource TextoSuave}" TextWrapping="Wrap"
                                            Text="Click Search to see what would be generated."/>
                             </DockPanel>
-                            <DataGrid x:Name="tablaArch" Grid.Row="1" BorderThickness="0,1,0,0" IsReadOnly="True">
+                            <Border x:Name="barraVideosArch" Grid.Row="1" Background="{StaticResource AcentoSuave}" Padding="16,8" Visibility="Collapsed">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button x:Name="btnMarcarArch" Content="Mark all" Style="{StaticResource BotonEnlace}" VerticalAlignment="Center"
+                                                Margin="12,0,12,0" Click="MarcarTodos_Click"/>
+                                        <Button x:Name="btnDescartarArch" Content="Discard marked" Click="Descartar_Click"
+                                                ToolTip="Sends the marked videos to the Recycle Bin and leaves a video.txt, so &quot;Download videos&quot; skips those songs. The chart and its audio stay."/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="txtVideosArch" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                </DockPanel>
+                            </Border>
+                            <DataGrid x:Name="tablaArch" Grid.Row="2" BorderThickness="0,1,0,0" IsReadOnly="True">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Folder" Binding="{Binding Carpeta}" Width="2*"/>
                                     <DataGridTextColumn Header="File" Binding="{Binding Fuente}" Width="2*"/>
@@ -154,6 +199,27 @@
                                     <DataGridTextColumn Header="Song" Binding="{Binding Titulo}" Width="1.2*"/>
                                     <DataGridTextColumn Header="Action" Binding="{Binding Accion}" Width="1.3*"/>
                                     <DataGridTextColumn Header="Status" Binding="{Binding Estado}" Width="1.5*"/>
+                                    <DataGridTemplateColumn x:Name="colVideoArch" Header="Discard video" Width="112" Visibility="Collapsed">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <StackPanel.Style>
+                                                        <Style TargetType="StackPanel">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding TieneVideo}" Value="False">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </StackPanel.Style>
+                                                    <CheckBox IsChecked="{Binding Descartar, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,10,0"
+                                                              VerticalAlignment="Center" Click="MarcaVideo_Click"/>
+                                                    <Button Content="Play" Padding="8,0" MinHeight="0" Height="22" Click="VerVideo_Click"
+                                                            ToolTip="Watch the video before deciding"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>

@@ -17,6 +17,10 @@ namespace CoolChartManager.Paginas
 
         public string Clave { get; set; }
 
+        // Que se quede vacia si no hay ruta guardada, en vez de proponer la
+        // carpeta de canciones.
+        public bool SinDefecto { get; set; }
+
         public string Ruta
         {
             get { return caja.Text.Trim().Trim('"'); }
@@ -57,7 +61,8 @@ namespace CoolChartManager.Paginas
                 if (caja.Text.Length == 0)
                 {
                     string guardada = string.IsNullOrEmpty(Clave) ? "" : Ajustes.Texto(Clave, "");
-                    caja.Text = guardada.Length > 0 && Directory.Exists(guardada) ? guardada : Ajustes.CarpetaCanciones;
+                    caja.Text = guardada.Length > 0 && Directory.Exists(guardada) ? guardada
+                        : SinDefecto ? "" : Ajustes.CarpetaCanciones;
                 }
             };
         }

@@ -11,7 +11,7 @@ namespace CoolChartManager.Core
     // Modo de prueba sin ventana, para comprobar las herramientas desde la
     // linea de comandos:
     //
-    //   CoolChartManager.exe --prueba <salida.txt> generar <carpeta>
+    //   CoolChartManager.exe --prueba <salida.txt> generar <carpeta> [descartar]
     //   CoolChartManager.exe --prueba <salida.txt> sincronizar <carpeta> [escribir]
     //   CoolChartManager.exe --prueba <salida.txt> buscar <consulta>
     //   CoolChartManager.exe --prueba <salida.txt> ordenar <carpeta> <criterio 0-5> [desc]
@@ -45,6 +45,12 @@ namespace CoolChartManager.Core
                         List<FilaGenerar> f = GenerarCharts.Buscar(args[3], rep);
                         foreach (FilaGenerar x in f) rep.Log("plan: " + x.Carpeta + " <- " + x.Fuente + " | " + x.Artista + " | " + x.Titulo + " | " + x.Accion);
                         rep.Log(GenerarCharts.DesdeArchivos(f, rep), Nivel.Exito);
+                        foreach (FilaGenerar x in f) rep.Log("video: " + x.Carpeta + " | " + x.Video);
+                        if (args.Length > 4 && args[4] == "descartar")
+                        {
+                            rep.Log(GenerarCharts.DescartarVideos(f.ConvertAll(x => (FilaConVideo)x), rep), Nivel.Exito);
+                            foreach (FilaGenerar x in f) rep.Log("estado: " + x.Carpeta + " | " + x.Estado + " | " + x.TieneVideo);
+                        }
                     }
                     else if (que == "sincronizar")
                     {
@@ -183,6 +189,25 @@ namespace CoolChartManager.Core
                             else if (accion == "eliminar") rep.Log(Explorador.Eliminar(una, rep), Nivel.Exito);
                             FichaChart x = r2[0];
                             rep.Log("despues: " + x.Artista + " | " + x.Cancion + " | " + x.Album + " | " + x.Anio + " | video=" + x.TextoVideo + " | " + x.Ruta + " | " + x.Estado);
+                        }
+                    }
+                    else if (que == "coolmod")
+                    {
+                        // coolmod buscar | coolmod <carpeta> [instalar] [sinfondos]
+                        InstaladorMod.Publicado p = InstaladorMod.Consultar();
+                        rep.Log("publicado: " + (p == null ? "sin conexion" : p.Commit));
+                        List<string> l = args[3] == "buscar" ? InstaladorMod.BuscarCopias(CancellationToken.None) : new List<string> { args[3] };
+                        for (int v = 0; v < 2; v++)
+                        {
+                            foreach (string c in l)
+                            {
+                                CopiaJuego j = InstaladorMod.Analizar(c, p);
+                                rep.Log(j.Carpeta + " | " + j.Tipo + " | " + j.Version + " | " + j.TextoMod + " | cargador " + j.Cargador + " " + j.VersionCargador
+                                    + " | problema: " + j.Problema + " | aviso: " + j.Aviso);
+                            }
+                            if (v == 1 || Array.IndexOf(args, "instalar") < 0) break;
+                            try { rep.Log(InstaladorMod.Instalar(args[3], Array.IndexOf(args, "sinfondos") < 0, rep), Nivel.Exito); }
+                            catch (Exception ex) { rep.Log("FALLO: " + ex.Message, Nivel.Error); }
                         }
                     }
                     else if (que == "ordenar")

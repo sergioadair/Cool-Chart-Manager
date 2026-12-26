@@ -33,6 +33,7 @@ namespace CoolChartManager
             items.Add(new ItemNav { Icono = "", Nombre = "Rename videos", Crear = () => new PaginaRenombrar() });
             items.Add(new ItemNav { Icono = "", Nombre = "Duplicate songs", Crear = () => new PaginaDuplicados() });
             items.Add(new ItemNav { Icono = "", Nombre = "Delete desktop.ini", Crear = () => new PaginaDesktopIni() });
+            items.Add(new ItemNav { Icono = "", Nombre = "Install Cool Mod", Crear = () => new PaginaCoolMod() });
             items.Add(new ItemNav { Icono = "", Nombre = "Settings", Crear = () => new PaginaAjustes() });
             nav.ItemsSource = items;
             Version v = Assembly.GetExecutingAssembly().GetName().Version;

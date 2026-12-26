@@ -46,6 +46,7 @@ namespace CoolChartManager.Paginas
                 filasArch = null;
                 tablaArch.ItemsSource = null;
                 btnGenerarArch.IsEnabled = false;
+                RevisarVideos();
                 txtResumenArch.Text = "The folder changed: search again.";
             };
             Bloquear(false);
@@ -67,6 +68,74 @@ namespace CoolChartManager.Paginas
             opcionesArch.IsEnabled = !ocupado;
             btnBuscarArch.IsEnabled = !ocupado;
             btnGenerarArch.IsEnabled = !ocupado && filasArch != null && filasArch.Any(f => !f.Hecho);
+            RevisarVideos();
+        }
+
+        // ------------------------------------- videos de lo ya generado ----
+        private List<FilaConVideo> ConVideo(bool yt)
+        {
+            IEnumerable<FilaConVideo> l = yt ? cola : (IEnumerable<FilaConVideo>)filasArch ?? new FilaConVideo[0];
+            return l.Where(f => f.TieneVideo).ToList();
+        }
+
+        // La barra y la columna para descartar solo salen cuando hay algun
+        // chart generado con su video.
+        private void RevisarVideos()
+        {
+            RevisarVideos(ConVideo(true), barraVideosYt, colVideoYt, txtVideosYt, btnMarcarYt, btnDescartarYt);
+            RevisarVideos(ConVideo(false), barraVideosArch, colVideoArch, txtVideosArch, btnMarcarArch, btnDescartarArch);
+        }
+
+        private void RevisarVideos(List<FilaConVideo> l, Border barra, DataGridColumn columna, TextBlock texto,
+                                   Button marcar, Button descartar)
+        {
+            Visibility v = l.Count > 0 && !tarea.Ocupado ? Visibility.Visible : Visibility.Collapsed;
+            barra.Visibility = v;
+            columna.Visibility = v;
+            int n = l.Count(f => f.Descartar);
+            texto.Text = "Don't want some of these videos? Mark them in the table to discard them. "
+                + n + " of " + l.Count + " marked.";
+            marcar.Content = n == l.Count ? "Unmark all" : "Mark all";
+            descartar.IsEnabled = n > 0;
+        }
+
+        private void MarcaVideo_Click(object sender, RoutedEventArgs e)
+        {
+            RevisarVideos();
+        }
+
+        private void MarcarTodos_Click(object sender, RoutedEventArgs e)
+        {
+            List<FilaConVideo> l = ConVideo(sender == btnMarcarYt);
+            bool marcar = l.Any(f => !f.Descartar);
+            foreach (FilaConVideo f in l) f.Descartar = marcar;
+            RevisarVideos();
+        }
+
+        private void VerVideo_Click(object sender, RoutedEventArgs e)
+        {
+            FilaConVideo f = (sender as FrameworkElement)?.DataContext as FilaConVideo;
+            if (f == null || f.Video == null) return;
+            try
+            {
+                System.Diagnostics.Process.Start(f.Video);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(Window.GetWindow(this), "Could not open the video:\n" + ex.Message, "Generate charts",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private async void Descartar_Click(object sender, RoutedEventArgs e)
+        {
+            List<FilaConVideo> l = ConVideo(sender == btnDescartarYt).Where(f => f.Descartar).ToList();
+            if (l.Count == 0 || tarea.Ocupado) return;
+            if (MessageBox.Show(Window.GetWindow(this), "Discard " + l.Count + " video(s)? They go to the Recycle Bin and a video.txt is left "
+                    + "in each folder, so \"Download videos\" skips those songs.\n\nThe charts and their audio stay.",
+                    "Generate charts", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+            await tarea.Ejecutar("Discarding videos", rep => GenerarCharts.DescartarVideos(l, rep));
+            RevisarVideos();
         }
 
         private void ResumenYt()
@@ -238,7 +307,8 @@ namespace CoolChartManager.Paginas
 
         private void Limpiar_Click(object sender, RoutedEventArgs e)
         {
-            foreach (FilaYouTube f in cola.Where(x => x.Hecho).ToList()) cola.Remove(f);
+            // lo marcado para descartar todavia esta pendiente de algo
+            foreach (FilaYouTube f in cola.Where(x => x.Hecho && !x.Descartar).ToList()) cola.Remove(f);
             Guardar();
         }
 
